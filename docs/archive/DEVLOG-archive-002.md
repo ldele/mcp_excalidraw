@@ -4,6 +4,25 @@
 
 Rotated DEVLOG entries — moved here from `docs/DEVLOG.md` once it held more than 3, **verbatim** per cpc ADR-023 rule 13b and cpc ADR-053. Newest entry on top. Append-only; never edited.
 
+## 2026-11-20 (g) — the header's "Send to Claude" button (ADR-007 option 3); T-031 found
+- **Why:** PR 1's round 2, (f): the person moved the Send box while trying to tick it. The owner
+  chose the button.
+- **What:** on a scene with the legend's Send box the page header shows "Send to Claude"; a click
+  draws a tick in the box (`src/core/send-tick.ts`, shared with the reading) and saves through the
+  ordinary sync, so the agent sees a person's tick and the send rule is unchanged. A fresh tick per
+  click, so a person can send again. `syncToBackend` resolves whether the save went through.
+  `tests/send-tick.test.mjs` (6), `tests/browser/send-button.spec.mjs` (2). Live on port 3011: a
+  click made `watch --until-sent` return the round once and clear the box. FORK.md row, README,
+  ADR-007, the skill's hand-over line and conventions § 8.
+- **Found:** that live round reported the legend's example tick "moved down 7px — by human",
+  untouched: the tab re-bases a line whose first point is not the origin, and the sync records it
+  as the person's move. Round 2's "the person moved the example tick" in (f) was this, not the
+  person (the Send box's move was theirs); the round-2 fixture's note is corrected. The legend's
+  tick and the button's start at the origin now; a re-check recorded only the button's tick. The
+  general case, any agent line or arrow, is T-031.
+- **Rejected:** filling the box on click (a second send would change nothing); a new server route.
+- **Open:** T-031; a round with marks on single components (KI-3).
+
 ## 2026-11-20 (f) — PR 1 round 2: two human marks, both hits; the first round sent with the box
 - **Why:** ROADMAP PR 1 / KI-3, the attribution measure, after ADR-007 was built in (d).
 - **What:** the agent drew SockCast, a nonsense three-screen wireframe the owner asked for in

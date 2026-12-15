@@ -82,6 +82,9 @@ export async function svgToPngIsolated(svg: string, options: PngOptions): Promis
   return new Promise<PngResult>((resolve, reject) => {
     const child = spawn(process.execPath, [PNG_WORKER_PATH], {
       stdio: ['pipe', 'pipe', 'pipe'],
+      // A parent without a console (an agent's shell) would flash one for
+      // each screenshot on Windows.
+      windowsHide: true,
       env: process.env
     });
 

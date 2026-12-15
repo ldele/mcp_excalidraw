@@ -1,4 +1,4 @@
-<!-- status: active · updated: 2026-11-27 · class: append-only -->
+<!-- status: active · updated: 2026-12-15 · class: append-only -->
 
 # DEVLOG
 
@@ -9,6 +9,22 @@ below; never edit or summarize a past entry.
 Older entries: [`docs/archive/DEVLOG-archive-001.md`](archive/DEVLOG-archive-001.md). Rotation
 began on 2026-10-08; the archive holds everything older than the entries kept here (three since
 2026-11-16).
+
+## 2026-12-15 — no console window from the canvas server or a screenshot on Windows
+- **Why:** a Scribe session on Windows reported a terminal window popping up while it drew.
+  `startCanvasIfNeeded` spawns the server `detached`, and Windows gives a detached child a console
+  window of its own, left open on the desktop; `svgToPngIsolated` spawns a worker per `screenshot`,
+  and from a parent without a console (an agent's shell) each one flashes a window.
+- **What:** both spawns pass `windowsHide: true` (`src/core/spawn.ts`, `src/core/render/png.ts`).
+  `tests/windows-hide.test.mjs` reads every `spawn`/`spawnSync`/`execFile`/`fork` call in `src/`
+  and fails on one without it; it failed with the flag taken out of `png.ts`. `npm run
+  type-check`, `npm run build` and `npm test` (302 corpus tests, then the stdio, bind, render,
+  durable, share and path checks) pass; a live `start` → `add` → `wireframe` → `screenshot` →
+  `stop` on port 3062 read 1 screen, 0 fallbacks, 0 orphans.
+- **Rejected:** `shell: false` alone or `stdio: 'ignore'` on the worker: neither decides whether
+  Windows opens a console; only `windowsHide` does.
+- **Opens:** a window cannot be seen headless, so the test reads the source; whether no window
+  appears is Lucas's to see on his desktop.
 
 ## 2026-11-27 — a recipe for menus and dialogs
 - **Why:** a desktop wireframe needs a menu row, an open menu with its groups and a dialog; §4
@@ -36,22 +52,3 @@ began on 2026-10-08; the archive holds everything older than the entries kept he
 - **Rejected:** re-basing paths when the agent writes them (`src/core/normalize.ts` and
   `src/server.ts` are upstream's, and scenes already stored would still echo).
 - **Open:** a path's move in `changes` now names its first point's position, not the stored x, y.
-
-## 2026-11-20 (g) — the header's "Send to Claude" button (ADR-007 option 3); T-031 found
-- **Why:** PR 1's round 2, (f): the person moved the Send box while trying to tick it. The owner
-  chose the button.
-- **What:** on a scene with the legend's Send box the page header shows "Send to Claude"; a click
-  draws a tick in the box (`src/core/send-tick.ts`, shared with the reading) and saves through the
-  ordinary sync, so the agent sees a person's tick and the send rule is unchanged. A fresh tick per
-  click, so a person can send again. `syncToBackend` resolves whether the save went through.
-  `tests/send-tick.test.mjs` (6), `tests/browser/send-button.spec.mjs` (2). Live on port 3011: a
-  click made `watch --until-sent` return the round once and clear the box. FORK.md row, README,
-  ADR-007, the skill's hand-over line and conventions § 8.
-- **Found:** that live round reported the legend's example tick "moved down 7px — by human",
-  untouched: the tab re-bases a line whose first point is not the origin, and the sync records it
-  as the person's move. Round 2's "the person moved the example tick" in (f) was this, not the
-  person (the Send box's move was theirs); the round-2 fixture's note is corrected. The legend's
-  tick and the button's start at the origin now; a re-check recorded only the button's tick. The
-  general case, any agent line or arrow, is T-031.
-- **Rejected:** filling the box on click (a second send would change nothing); a new server route.
-- **Open:** T-031; a round with marks on single components (KI-3).

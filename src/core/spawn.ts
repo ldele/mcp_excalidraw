@@ -108,6 +108,9 @@ export async function ensureCanvasRunning(options: { timeoutMs?: number; force?:
   const serverJs = fileURLToPath(new URL('../server.js', import.meta.url));
   const child = spawn(process.execPath, [serverJs], {
     detached: true,
+    // Windows gives a detached child a console window of its own; hide it, or
+    // every auto-start leaves one open on the desktop (Scribe, 2026-12-15).
+    windowsHide: true,
     stdio: 'ignore',
     env: { ...process.env, PORT: String(canvasPort()), HOST: spawnBindHost() }
   });
