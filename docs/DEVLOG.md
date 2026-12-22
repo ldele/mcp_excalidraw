@@ -1,4 +1,4 @@
-<!-- status: active · updated: 2026-12-15 · class: append-only -->
+<!-- status: active · updated: 2026-12-22 · class: append-only -->
 
 # DEVLOG
 
@@ -9,6 +9,25 @@ below; never edit or summarize a past entry.
 Older entries: [`docs/archive/DEVLOG-archive-001.md`](archive/DEVLOG-archive-001.md). Rotation
 began on 2026-10-08; the archive holds everything older than the entries kept here (three since
 2026-11-16).
+
+## 2026-12-22 — wireframes drawn as the product, not as a sketch
+- **Why:** the owner asked for better wireframe fidelity. Six drawings from five projects had the
+  right geometry under Excalidraw's defaults: 32px corners on every wide box, a double hand-drawn
+  line, centred list rows, and in a PNG three faces in one list (ADR-008).
+- **What:** `src/core/product-look.ts` holds one table of corners by role. `prepareElement` fills
+  the style keys left out of a shape with a declared role; `look` (`src/cli/commands/look.ts`)
+  gives an existing drawing the same, offline or on the canvas. `fallback-runs.ts` gives each run
+  of characters the bundled face lacks its own chunk, so resvg keeps the label's face. Unlabelled
+  shapes inside a declared `chart` are parts of it. The export keeps `roundness: null`, a square
+  corner, which it had been turning back into the default one (`src/core/expand-elements.ts`,
+  upstream's line; found by drawing a real window with this). On copies of four real drawings (1,119
+  components) the reading is identical before and after `look`. Tests: `product-look`, `fallback-runs`;
+  324 corpus, seven check scripts and 37 browser tests pass.
+- **Rejected:** guidance alone (six keys to remember per element); a render-time pass (the canvas a
+  person marks up would stay a sketch); restyling marks and the legend (markup must stand out).
+- **Opens:** ADR-008 was accepted by the owner the same day. The square-corner line is a small candidate for
+  upstream. Icons are still empty squares. Upstream's PR 157
+  bears on KI-7 (noted there).
 
 ## 2026-12-15 — no console window from the canvas server or a screenshot on Windows
 - **Why:** a Scribe session on Windows reported a terminal window popping up while it drew.
@@ -38,17 +57,3 @@ began on 2026-10-08; the archive holds everything older than the entries kept he
   same as a card.
 - **Opens:** no `dialog` or `menu` role, and a dialog's place over its screen is not in the
   reading; filed to the inbox the same day.
-
-## 2026-11-21 — T-031 fixed: a line or arrow the page re-based is no edit
-- **Why:** T-031, found in (g): an agent's path whose first point is not the origin came back from
-  a tab's first save as "moved, path reshaped — by human".
-- **What:** probed with the page's own scene preparation: it re-bases a line and an arrow (first
-  point to the origin, x and y moved by it), not a freedraw. `canonicalizeElement`
-  (`src/core/changes.ts`, ours) now compares every path re-based, its origin rounded as the points
-  are, so the echo matches; a move or reshape after it still reads as one. 4 tests in
-  `tests/frontend-echo.test.mjs` from the probed payloads, 3 red first. Live on port 3011: an
-  agent's off-origin line and arrow, a tab, a save; the log held only the button's tick, both paths
-  still `agent`. Corpus goldens unchanged.
-- **Rejected:** re-basing paths when the agent writes them (`src/core/normalize.ts` and
-  `src/server.ts` are upstream's, and scenes already stored would still echo).
-- **Open:** a path's move in `changes` now names its first point's position, not the stored x, y.

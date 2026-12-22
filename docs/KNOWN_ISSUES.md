@@ -1,4 +1,4 @@
-<!-- status: active · updated: 2026-11-20 · class: living -->
+<!-- status: active · updated: 2026-12-22 · class: living -->
 
 # KNOWN ISSUES
 
@@ -126,6 +126,10 @@ Open weaknesses, recurring failures, workarounds. Log a bug the second time it a
 - **Real fix:** not attempted. The server has to stop inferring deletion from absence in a single
   client's snapshot — a per-client baseline, or a scene sequence number carried on the sync. That is
   a protocol change in `src/server.ts` (collision zone, rule 2) and wants an ADR of its own.
+- **Upstream, 2026-12-22:** https://github.com/yctimlin/mcp_excalidraw/pull/157 (open) carries that
+  number: a sync sends the revision it was based on and a stale one is refused with 409. The
+  refused tab then reloads the server's scene, which drops a stroke it had not saved, so taking
+  it as it stands would lose the markup this entry is about. Adopting it needs that half changed.
 
 ## KI-8 — a push to this fork creates no workflow run; a dispatch does
 - **Symptom:** `git push` to `main` lands (`pushed_at` moves, `git ls-remote` agrees) and
@@ -156,24 +160,6 @@ Open weaknesses, recurring failures, workarounds. Log a bug the second time it a
 - **Real fix:** unknown. A next look: capture the child's stderr and a Windows Error Reporting
   dump on the failure, and see whether it tracks the concurrent boots the suite runs.
 
-## KI-10 — a mark round a whole screen cannot target the screen (RESOLVED 2026-11-17)
-- **Symptom:** a person's green loop round all of S01 ("S01 is fine", the owner, 2026-11-17) reads
-  `circles / marks text … [s01-save-h]`: the heading of a card inside the screen. The first
-  mark a person drew through the loop (KI-3, PR 1 round 1).
-- **Cause:** `attributeAnnotation` (`src/core/changes.ts`) never lets `encloses` target a container,
-  so that a ring round a card means the card's contents; a screen is a container, so a ring round a
-  screen falls through to the largest thing it encloses that is not one. ADR-005 met the same limit
-  and set aside "a green mark on the screen itself" for an approval box.
-- **Why it matters:** five of 28 screens in that scene had no room for an approval box; a ring round
-  the screen is what the person reached for there.
-- **Workaround:** read a `fine` loop whose box holds a whole screen as about the screen; the reading
-  gives its size.
-- **Real fix (2026-11-17):** `encloses` now targets the largest container a mark wholly rings
-  (a screen, a card), as `findContainers`' own comment always said, and the smallest component
-  otherwise, as before (`tests/attribution.test.mjs`). ADR-006, decided by the owner the same
-  day: a mark in the "fine" colour that rings a whole screen approves it. `human-round-1` is now a
-  hit that approves S01; baseline 8 / 9.
-
 ## Resolved index
 
 One line per resolved issue (ADR-023): mark the entry's heading `(RESOLVED 2026-07-31)` on the day
@@ -182,4 +168,5 @@ line here and move its text verbatim to docs/archive/KNOWN_ISSUES-archive-NNN.md
 path once the archive file exists — the route gate then keeps the link honest). Numbers are never
 reused; the archive keeps the detail.
 
+- KI-10 — a mark round a whole screen cannot target the screen (RESOLVED 2026-11-17) → `docs/archive/KNOWN_ISSUES-archive-001.md`
 - <!-- KI-N (RESOLVED 2026-07-31) — <one-line summary> → docs/archive/KNOWN_ISSUES-archive-001.md -->

@@ -69,6 +69,7 @@ Pass that back as `--since N` to see only what is newer. `--timeout` caps at 240
 | `arrange group --ids a,b` / `arrange ungroup --group <groupId>` | Group membership lives on element `groupIds` |
 | `arrange lock\|unlock --ids a,b` | Toggle edit lock |
 | `arrange duplicate --ids a,b [--offset 20,20]` | Clone with offset |
+| `look [scene.excalidraw --out new.excalidraw]` | Give a wireframe the product look: 1px lines, each role's corner, left-aligned rows. With no file, edits the canvas |
 
 ### Meta
 

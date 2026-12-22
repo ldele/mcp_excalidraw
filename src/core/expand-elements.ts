@@ -145,7 +145,7 @@ export function expandElementsForExport(
       opacity: rest.opacity ?? 100,
       groupIds: rest.groupIds ?? [],
       frameId: rest.frameId ?? null,
-      roundness: rest.roundness ?? (
+      roundness: rest.roundness !== undefined ? rest.roundness : (
         el.type === 'rectangle' || el.type === 'diamond' || el.type === 'ellipse'
           ? { type: 3 } : null
       ),

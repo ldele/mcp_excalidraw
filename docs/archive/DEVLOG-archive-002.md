@@ -4,6 +4,20 @@
 
 Rotated DEVLOG entries — moved here from `docs/DEVLOG.md` once it held more than 3, **verbatim** per cpc ADR-023 rule 13b and cpc ADR-053. Newest entry on top. Append-only; never edited.
 
+## 2026-11-21 — T-031 fixed: a line or arrow the page re-based is no edit
+- **Why:** T-031, found in (g): an agent's path whose first point is not the origin came back from
+  a tab's first save as "moved, path reshaped — by human".
+- **What:** probed with the page's own scene preparation: it re-bases a line and an arrow (first
+  point to the origin, x and y moved by it), not a freedraw. `canonicalizeElement`
+  (`src/core/changes.ts`, ours) now compares every path re-based, its origin rounded as the points
+  are, so the echo matches; a move or reshape after it still reads as one. 4 tests in
+  `tests/frontend-echo.test.mjs` from the probed payloads, 3 red first. Live on port 3011: an
+  agent's off-origin line and arrow, a tab, a save; the log held only the button's tick, both paths
+  still `agent`. Corpus goldens unchanged.
+- **Rejected:** re-basing paths when the agent writes them (`src/core/normalize.ts` and
+  `src/server.ts` are upstream's, and scenes already stored would still echo).
+- **Open:** a path's move in `changes` now names its first point's position, not the stored x, y.
+
 ## 2026-11-20 (g) — the header's "Send to Claude" button (ADR-007 option 3); T-031 found
 - **Why:** PR 1's round 2, (f): the person moved the Send box while trying to tick it. The owner
   chose the button.

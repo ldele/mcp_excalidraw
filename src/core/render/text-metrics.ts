@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { fontFilePath, getFontEntryByFamilyName, getFontEntry, DEFAULT_FONT_FAMILY } from './fonts.js';
+import { fontFilePath, getFontEntryByFamilyName, getFontEntryByRenderFamily, getFontEntry, DEFAULT_FONT_FAMILY } from './fonts.js';
 
 // Text measurement for the headless renderer. jsdom has no canvas, so
 // Excalidraw's measureText (used to size and wrap labels) would otherwise get
@@ -119,10 +119,17 @@ function parseFont(font: string): { size: number; family: string } {
   return { size: Number.isFinite(size) ? size : 16, family: first };
 }
 
+// Whether the bundled face for `font` has a glyph for `ch`.
+export function hasGlyph(ch: string, font: string): boolean {
+  const { family } = parseFont(font);
+  const entry = getFontEntryByFamilyName(family) ?? getFontEntryByRenderFamily(family) ?? getFontEntry(DEFAULT_FONT_FAMILY);
+  return tableForFile(fontFilePath(entry))?.advance(ch.codePointAt(0) ?? 0) !== undefined;
+}
+
 // Width in px of `text` (a single line) rendered in `font`.
 export function measureTextWidth(text: string, font: string): number {
   const { size, family } = parseFont(font);
-  const entry = getFontEntryByFamilyName(family) ?? getFontEntry(DEFAULT_FONT_FAMILY);
+  const entry = getFontEntryByFamilyName(family) ?? getFontEntryByRenderFamily(family) ?? getFontEntry(DEFAULT_FONT_FAMILY);
   const table = tableForFile(fontFilePath(entry));
   let units = 0;
   let fallbackEm = 0;

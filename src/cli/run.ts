@@ -5,6 +5,7 @@ import * as elements from './commands/elements.js';
 import * as scene from './commands/scene.js';
 import { snapshot } from './commands/snapshot.js';
 import { arrange } from './commands/arrange.js';
+import { look } from './commands/look.js';
 import { installSkill } from './commands/install-skill.js';
 import { changes, watch } from './commands/changes.js';
 import { render } from './commands/render.js';
@@ -38,6 +39,7 @@ const COMMANDS: Record<string, Command> = {
   mermaid: { handler: scene.mermaid, summary: 'Render a Mermaid diagram onto the canvas (needs a browser tab)', usage: 'mermaid [diagram.mmd|-] (or stdin)' },
   snapshot: { handler: snapshot, summary: 'Save / list / restore named canvas snapshots', usage: 'snapshot save|list|restore [name]' },
   arrange: { handler: arrange, summary: 'Align, distribute, group, lock, duplicate elements', usage: 'arrange align|distribute|group|ungroup|lock|unlock|duplicate --ids a,b,c [--to left|horizontal|...]' },
+  look: { handler: look, summary: 'Give a wireframe the product look: clean 1px lines, each role its own corner', usage: 'look (edits the canvas) | look <scene.excalidraw> --out <file.excalidraw> (offline)' },
   share: { handler: scene.share, summary: 'Export to a shareable excalidraw.com URL', usage: 'share' },
   clear: { handler: scene.clear, summary: 'Clear the whole canvas', usage: 'clear --yes' },
   'install-skill': { handler: installSkill, summary: 'Install the bundled agent skill', usage: 'install-skill [--dir <skills-root>] [--target claude|codex|<skills-root>] [--print-source]' }

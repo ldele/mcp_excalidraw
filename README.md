@@ -46,6 +46,7 @@ Compared with upstream **2.2.0**, merged into this fork on 2026-11-16:
 | **An agent's edit in an open tab** | Re-prepares the whole drawing and turns the canvas read-only for a moment: slow on a large drawing, and a stroke being drawn is lost | Prepares only the elements the edit touches and keeps the canvas editable (T-029, T-030) |
 | **Deleting a labelled shape** | Its label stays drawn | The label goes with it |
 | **A shape's label** | A `fontSize` or `fontFamily` given with it stays on the shape, and the label is drawn in the default font; `textAlign` and `verticalAlign` are stored but the label is always drawn centred | The label takes the font it was given, and is drawn where its alignment says |
+| **A wireframe's look** | Excalidraw's defaults: a hand-drawn double line, corners up to 32px | A shape created with a `role` gets a clean 1px line and that role's corner, unless its author says otherwise; `look` gives an older drawing the same. In a PNG, a symbol the font lacks no longer changes the font of its whole label |
 | **Arrows** | A bound arrow drops its waypoints when created; an elbowed arrow exports unbindable (`fixedPoint: null`); an arrow to a frame comes back unbound from a tab | All three keep what the agent gave them |
 | **The agent skill** | Drawing and diagram guidance | Adds the wireframe conventions (`skills/excalidraw-skill/references/wireframe-conventions.md`) and the review loop |
 
@@ -164,6 +165,7 @@ comes from `EXPRESS_SERVER_URL` or `--url`. `status` only reports; explicit `sta
 | `mermaid [file\|-]` | Mermaid → canvas (browser tab required) |
 | `snapshot save\|list\|restore <name>` | Named snapshots |
 | `arrange align\|distribute\|group\|ungroup\|lock\|unlock\|duplicate` | Layout (`--ids a,b,c`, `--to left\|horizontal\|...`) |
+| `look [scene.excalidraw --out new.excalidraw]` | Give a wireframe the product look (ADR-008); with no file, on the canvas |
 | `share` | Encrypted upload → a link on excalidraw.com, or on your own instance (`EXCALIDRAW_SHARE_*`) |
 | `clear --yes` | Wipe the canvas |
 | `install-skill [--dir <skills-root>]` | Install the agent skill |

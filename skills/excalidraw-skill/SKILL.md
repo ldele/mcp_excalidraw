@@ -49,6 +49,7 @@ Results are JSON on stdout — except `describe` (plain text) and raw-content ou
 | Wait for the human to edit | `watch [--timeout 60]` — blocks until someone touches the canvas, then reports (`--timeout` max 240; re-poll in a loop) |
 | Wait for a markup round to be sent | `watch --until-sent [--timeout 240]` — blocks until the person ticks the legend's Send box, reports the round once, clears the box |
 | Layout operations | `arrange align\|distribute\|group\|ungroup\|lock\|unlock\|duplicate --ids a,b,c [--to left\|horizontal\|...]` |
+| Give a wireframe the product look | `look [scene.excalidraw --out new.excalidraw]` — clean 1px lines, each role's corner, left-aligned rows; with no file, edits the canvas. Leaves a person's marks alone |
 | Scene files | `export [--out scene.excalidraw]`, `import [scene.excalidraw|-] [--replace]` — a `.excalidraw.md` out path writes Obsidian's format (see File I/O) |
 | Mermaid → canvas | `mermaid [diagram.mmd|-]` (or stdin) |
 | Snapshots | `snapshot save\|list\|restore <name>` |
@@ -62,7 +63,7 @@ The CLI and MCP tools accept the same agent-friendly format and normalize it aut
 
 - **Labels**: put `"text": "My Label"` on any shape — converted to Excalidraw's bound-label format for you.
 - **Label typography**: `fontSize`, `fontFamily`, `textAlign` and `verticalAlign` alongside `text` style the label (a shape has no font of its own, so they follow the text into it). `textAlign` `left` / `right` and `verticalAlign` `top` / `bottom` place the label 5px from that edge of its shape, in a tab and in a PNG; the default is centred. For label colour pass the label explicitly — `"label": {"text": "Save", "strokeColor": "#d03b3b"}` — since a shape's `strokeColor` is its border, and a label left to inherit it on a pale border is nearly invisible. Explicit `label` keys win over the shorthand.
-- **Wireframe role**: `"role": "chart"` declares what a shape is, so `wireframe` reports it instead of guessing. Any role from the vocabulary is accepted; an unknown one is rejected by the API.
+- **Wireframe role**: `"role": "chart"` declares what a shape is, so `wireframe` reports it instead of guessing. Any role from the vocabulary is accepted; an unknown one is rejected by the API. A shape created with a role also gets that role's look (clean 1px line, its corner, a row's label at the left) for the style keys you leave out; see "The product look" in `references/wireframe-conventions.md`.
 - **Arrow binding**: `"startElementId": "a"` / `"endElementId": "b"` — arrows auto-route to element edges.
 - **fontFamily**: pass a string name (`"helvetica"`, `"cascadia"`, `"excalifont"`, ...) or string number `"1"`–`"8"`.
 - **points**: both `[[x,y], ...]` tuples and `[{"x":..,"y":..}]` objects are accepted.

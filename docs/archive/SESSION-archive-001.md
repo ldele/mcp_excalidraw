@@ -4,6 +4,14 @@
 
 Rotated baton entries — older than the newest 10 kept in `.claude/SESSION.md`, moved here **verbatim** per ADR-018 D1. Newest entry on top. Append-only; never edited.
 
+## 2026-11-19 (a) — Claude Code — cpc deny rules laid; STAGED
+- **Done:** `cpc-init --add deny-rules` laid `.claude/settings.json` (22 deny entries): the agent's
+  own `git commit`, `push`, `merge`, `tag` are refused from the next session (DEVLOG 2026-11-19 (a)).
+- **Where:** `main` at `3437a36`; `.claude/settings.json`, DEVLOG and this note staged, not committed.
+- **Next:** CONTEXT.md rule 1 and the memory reworded to match; AGENTS.md rule 1 reworded too; nothing
+  left to reword; ADR-007, T-002, T-003 unchanged.
+- **Picks up:** any session with a terminal, after the owner's decisions.
+
 ## 2026-11-18 (a) — Claude Code — how agents reach the canvas; stray config removed, pushed
 - **Done:** the owner asked how agents call the toolkit. The answer: the `npm link`ed
   `excalidraw-canvas` CLI, found through the house-skills `wireframe-first` skill. No MCP server

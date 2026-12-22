@@ -166,6 +166,29 @@ twice: the wireframe reads as the product rather than as a generic sketch, and t
 generated markup can reference `var(--surface)` instead of a hex that has to be
 reconciled later.
 
+### The product look
+
+A wireframe is drawn as the interface it stands for, not as a sketch of it (ADR-008). **Declare
+the role and leave the style keys out**: a new shape with a `role` gets a clean 1px line
+(`"roughness": 0`, `"strokeWidth": 1`), and the corner that role has in an app.
+
+| Role | Corner |
+|---|---|
+| header, footer, sidebar, panel, divider, screen | square (`"roundness": null`) |
+| checkbox, progress, icon | 4px |
+| button, input, list-item, chart, table, image | 6px |
+| card | 8px |
+
+The label of a `list-item` or an `input` starts at the left; every other label is centred.
+Anything you set yourself is kept: write the product's own radius as
+`"roundness": {"type": 3, "value": 10}`. Without a role a shape keeps Excalidraw's defaults, a
+hand-drawn double line and corners of up to 32px, which turn a card into a balloon.
+
+**An older drawing** gets the same with `look old.excalidraw --out new.excalidraw`, or `look` on
+the live canvas. It changes no id, no position of a component and nothing in the reading, and it
+leaves a person's marks, the legend and the approval boxes sketchy, so markup still reads as
+markup. A drawing its owner approved is theirs: show the before and after, and ask.
+
 ---
 
 ## 3. Typography
@@ -215,7 +238,7 @@ file row or an input's placeholder reads as drawn with `"textAlign": "left"` (T-
 | Radio | circle ≤ 28 | same | ellipse, not rectangle | `radio` |
 | KPI tile | 262×96 | `#ffffff` / `#d7d5cc` | value at 26, caption at 12 | `card` |
 | Chart card | 540×336 | `#ffffff` / `#d7d5cc` | holds title + desc + placeholder | `card` |
-| Chart placeholder | inset 18, h 200 | transparent / `#d7d5cc` **dashed** | **declare `chart`** | `chart` |
+| Chart placeholder | inset 18, h 200 | transparent / `#d7d5cc` **dashed** | **declare `chart`**; bars, areas and axes may be drawn inside it (§ 5) | `chart` |
 | Table placeholder | as above | same | **declare `table`** | `table` |
 | Header / footer | full frame width, pinned to edge | `#fbfaf8` / `#d7d5cc` | flush with both sides (within 10px) and ≥ 80% of the edge | `header` / `footer` |
 | Sidebar | pinned to left edge, full height | `#fbfaf8` / `#d7d5cc` | flush top and bottom, ≥ 70% of the height | `sidebar` |
@@ -296,6 +319,10 @@ role fits, on purpose, and is not counted (T-002); prefer a real role when one d
 
 **Declare `icon` on every glyph.** A small box with no label is the one thing inference cannot
 tell apart from a control: up to 28 px, a square reads as `checkbox?` and a circle as `radio?`.
+
+**Draw inside a declared chart.** Unlabelled shapes inside it (bars, areas, points, gridlines) are
+read as part of the chart, not as buttons or cards, so a chart can look like its data. Text and
+labelled or role-declared shapes inside it are still components: an axis title, a range picker.
 
 ### Write placeholder captions as build instructions
 

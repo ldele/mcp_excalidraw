@@ -73,6 +73,11 @@ export function getFontEntryByFamilyName(family: string): FontEntry | undefined 
   return Object.values(REGISTRY).find(entry => entry.family === family);
 }
 
+// The same, once `rewriteFontFamilies` has put our own names in: "Cascadia Code", not "Cascadia".
+export function getFontEntryByRenderFamily(family: string): FontEntry | undefined {
+  return Object.values(REGISTRY).find(entry => entry.renderFamily === family && !entry.substituted);
+}
+
 export function collectFontEntriesFromSvg(svg: string): FontEntry[] {
   const seen = new Map<number, FontEntry>();
   for (const match of svg.matchAll(/font-family="([^",]+)/g)) {

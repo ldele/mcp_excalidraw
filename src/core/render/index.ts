@@ -9,6 +9,7 @@ import {
   rewriteFontFamilies,
   substitutedFamilies
 } from './fonts.js';
+import { isolateFallbackRuns } from './fallback-runs.js';
 
 // Headless renderer: expanded Excalidraw scene in, SVG text or PNG out. No
 // browser involved — Excalidraw's own exporter runs under jsdom (see
@@ -181,7 +182,7 @@ export async function renderScene(scene: RenderableScene, rawOptions: RenderOpti
     warnings.push('non-Latin text detected: system fonts were used, so output may differ across machines');
   }
 
-  const png = await svgToPngIsolated(svg, {
+  const png = await svgToPngIsolated(loadSystemFonts ? isolateFallbackRuns(svg) : svg, {
     scale,
     fontFiles: fontFilesFor(fontEntries),
     loadSystemFonts,

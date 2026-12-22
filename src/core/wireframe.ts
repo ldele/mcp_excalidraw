@@ -43,6 +43,9 @@ export interface WireframeNode {
   inferred: boolean;
   label?: string;
   children: WireframeNode[];
+  // What is drawn inside a progress bar or a declared chart to make it look like one: its parts,
+  // not components, so the reading leaves them out.
+  parts?: WireframeNode[];
   // A screen with an approval box: ticked by a person or not yet (ADR-005).
   approval?: Approval;
 }
@@ -753,8 +756,18 @@ export function readWireframe(sceneElements: ServerElement[]): WireframeModel {
     // A progress bar's fill and ticks are parts of it, not components: a short painted fill
     // would read as a button and a thin one as a divider (T-003). `progress` is declared only.
     if (role === 'progress') {
+      node.parts = node.children;
       node.children = [];
       return;
+    }
+    // The bars, lines and gridlines that make a declared chart look like one are parts of it too
+    // (ADR-008): read as components, each bar was a button. Text stays, since it says what the
+    // chart shows, and so does anything given a role of its own.
+    if (role === 'chart' && declaredRole(node.element)) {
+      const isPart = (child: WireframeNode): boolean =>
+        child.element.type !== 'text' && !declaredRole(child.element) && !child.label && child.children.length === 0;
+      node.parts = node.children.filter(isPart);
+      node.children = node.children.filter(child => !isPart(child));
     }
     node.children = inReadingOrder(node.children);
     for (const child of node.children) assign(child, node, node.children);

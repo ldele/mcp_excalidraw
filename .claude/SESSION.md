@@ -1,8 +1,19 @@
-<!-- status: active · updated: 2026-11-23 · class: append-only -->
+<!-- status: active · updated: 2026-12-22 · class: append-only -->
 
 # SESSION — handoff baton
 
 Append-only. Newest entry on top. Never rewrite a past entry; correct with a new one.
+
+## 2026-12-22 — Claude Code (from UI-Wizard) — the product look; upstream's five PRs read; STAGED
+- **Done (DEVLOG 2026-12-22, ADR-008 accepted):** a role brings its look at creation; `look` for older
+  drawings; symbols no longer change a label's font in a PNG; shapes in a declared chart are its
+  parts; an export keeps square corners. `dist/` is rebuilt, so every project on the linked binary has it.
+- **Upstream:** 155 to 159 are open, none merged here. 157 (stale sync refused) bears on KI-7 and
+  drops unsaved strokes as it stands: the owner's decision, then an ADR. `upstream/main` is one
+  commit ahead (`4104b33`, our T-009 as #153): merging it conflicts in `check-state-integrity.mjs` only.
+- **Checked:** 324 corpus tests, the seven check scripts, 37 browser tests. **Not run:** CI (KI-8). KI-10 moved to the archive.
+- **Next:** the owner on 157.
+- **Picks up:** any session here, after that.
 
 ## 2026-11-23 (b) — Claude Code — T-009 sent upstream as #153; session closed; FORK.md STAGED
 - **Done:** (a)'s close-out is committed and pushed as `6cbd167`. T-009 was rebased onto upstream
@@ -24,11 +35,3 @@ Append-only. Newest entry on top. Never rewrite a past entry; correct with a new
   decisions, ranked upstream candidates). CI has not run since `6414461` (KI-8): dispatch.
 - **Next:** PR 1 round 3, marks on single components (KI-3); KI-6's size ceiling first if wanted.
 - **Picks up:** a session with a browser pane, the owner at it for the round.
-
-## 2026-11-19 (a) — Claude Code — cpc deny rules laid; STAGED
-- **Done:** `cpc-init --add deny-rules` laid `.claude/settings.json` (22 deny entries): the agent's
-  own `git commit`, `push`, `merge`, `tag` are refused from the next session (DEVLOG 2026-11-19 (a)).
-- **Where:** `main` at `3437a36`; `.claude/settings.json`, DEVLOG and this note staged, not committed.
-- **Next:** CONTEXT.md rule 1 and the memory reworded to match; AGENTS.md rule 1 reworded too; nothing
-  left to reword; ADR-007, T-002, T-003 unchanged.
-- **Picks up:** any session with a terminal, after the owner's decisions.

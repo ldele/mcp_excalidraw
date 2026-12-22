@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { generateId, ServerElement, ElementLabel, LABEL_STYLE_KEYS, normalizeFontFamily } from '../types.js';
 import { ALLOWED_EXPORT_DIR } from './config.js';
+import { lookDefaults, lookLabelAlign } from './product-look.js';
 
 // File types MCP tools may read or write (see sanitizeFilePath)
 export const SCENE_FILE_EXTENSIONS = ['.excalidraw', '.json', '.md'] as const;
@@ -137,8 +138,17 @@ export function prepareElement(elementData: ElementInput): ServerElement {
     (element as any).points = [[0, 0], [100, 0]];
   }
 
+  // A component with a declared role is drawn as the interface it stands for unless its author
+  // says otherwise (ADR-008).
+  Object.assign(element, lookDefaults(element));
+
   // Convert text to label format for Excalidraw
-  return convertTextToLabel(element);
+  const prepared = convertTextToLabel(element);
+  const align = lookLabelAlign(prepared);
+  if (align && prepared.label && prepared.label.textAlign === undefined) {
+    prepared.label = { ...prepared.label, textAlign: align };
+  }
+  return prepared;
 }
 
 // Shared update-payload preparation (points, fontFamily, text→label,
