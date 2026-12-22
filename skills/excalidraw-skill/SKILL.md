@@ -287,7 +287,8 @@ the same canvas as a UI:
   track: its fill is read as part of it.
 - **Declared roles** — put `"role": "chart"` (or any role above) on a shape and the
   reader takes your word for it, reported without the `?`. A glyph needs it: with no label,
-  a small square reads as `checkbox?` and a small circle as `radio?` until it says `icon`. Do this for dashboard
+  a small square reads as `checkbox?` and a small circle as `radio?` until it says `icon`;
+  `line`s inside it are its strokes. Do this for dashboard
   content: inference can read a label that says what a thing *is* ("Revenue chart",
   "12 rows of orders"), but a real dashboard labels a plot with what it *shows*
   ("PSI per feature · 0.25 line · drift region"), which no general word list can

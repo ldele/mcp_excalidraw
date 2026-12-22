@@ -13,7 +13,7 @@ import {
 import { MarkIntent, markIntent, isLegendId, legendElementIds } from './markup-intent.js';
 import { Approval, isApprovalId, isFilled, approvalBoxHolding, screenOfApprovalBox } from './approval.js';
 import {
-  contains, sharesRow, isSquarish, declaredRole,
+  besideAPair, contains, sharesRow, isSquarish, declaredRole,
   EDGE_TOLERANCE, BAR_MAX_HEIGHT_RATIO, BAR_MIN_WIDTH_RATIO, SIDEBAR_MAX_WIDTH_RATIO,
   SIDEBAR_MIN_HEIGHT_RATIO, CONTROL_MAX_HEIGHT, HEADING_MIN_FONT_SIZE, TICKBOX_MAX_SIZE,
   AVATAR_MAX_SIZE, DIVIDER_MAX_THICKNESS, CONTAINMENT_TOLERANCE
@@ -43,8 +43,8 @@ export interface WireframeNode {
   inferred: boolean;
   label?: string;
   children: WireframeNode[];
-  // What is drawn inside a progress bar or a declared chart to make it look like one: its parts,
-  // not components, so the reading leaves them out.
+  // What is drawn inside a progress bar, a declared chart or a declared icon to make it look like
+  // one: its parts, not components, so the reading leaves them out.
   parts?: WireframeNode[];
   // A screen with an approval box: ticked by a person or not yet (ADR-005).
   approval?: Approval;
@@ -337,6 +337,9 @@ function spansAColumn(node: WireframeNode, siblings: WireframeNode[]): boolean {
 export function inReadingOrder(nodes: WireframeNode[]): WireframeNode[] {
   const sorted = [...nodes].sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x);
   const tall = new Set(sorted.filter(node => spansAColumn(node, sorted)));
+  for (const node of sorted) {
+    if (besideAPair(node.box, sorted.filter(other => other !== node).map(other => other.box))) tall.add(node);
+  }
   const isTall = (node: WireframeNode): boolean => tall.has(node);
 
   const rows = groupRows(sorted.filter(node => !isTall(node)));
@@ -768,6 +771,20 @@ export function readWireframe(sceneElements: ServerElement[]): WireframeModel {
         child.element.type !== 'text' && !declaredRole(child.element) && !child.label && child.children.length === 0;
       node.parts = node.children.filter(isPart);
       node.children = node.children.filter(child => !isPart(child));
+    }
+    // The strokes that draw a declared icon are parts of it: read as components, each was a
+    // divider. One stroke's box can hold another, or a count drawn on the icon, which stays.
+    if (role === 'icon' && declaredRole(node.element)) {
+      const isStroke = (child: WireframeNode): boolean =>
+        child.element.type === 'line' && !declaredRole(child.element) && !child.label;
+      const parts: WireframeNode[] = [];
+      const kept = (children: WireframeNode[]): WireframeNode[] => children.flatMap(child => {
+        if (!isStroke(child)) return [child];
+        parts.push(child);
+        return kept(child.children);
+      });
+      node.children = kept(node.children);
+      node.parts = parts;
     }
     node.children = inReadingOrder(node.children);
     for (const child of node.children) assign(child, node, node.children);

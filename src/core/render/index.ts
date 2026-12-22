@@ -10,6 +10,7 @@ import {
   substitutedFamilies
 } from './fonts.js';
 import { isolateFallbackRuns } from './fallback-runs.js';
+import { withoutFarOffFrame } from './off-frame.js';
 
 // Headless renderer: expanded Excalidraw scene in, SVG text or PNG out. No
 // browser involved — Excalidraw's own exporter runs under jsdom (see
@@ -144,7 +145,7 @@ export async function renderScene(scene: RenderableScene, rawOptions: RenderOpti
   const elements = options.elementIds ? selectElements(live, options.elementIds) : live;
   const exportingFrame = options.frameId ? findFrame(live, options.frameId) : null;
 
-  let svg = await renderSvgWithExcalidraw(elements, scene.files ?? {}, {
+  let svg = await renderSvgWithExcalidraw(withoutFarOffFrame(elements), scene.files ?? {}, {
     background: options.background,
     viewBackgroundColor: options.viewBackgroundColor,
     dark: options.dark,

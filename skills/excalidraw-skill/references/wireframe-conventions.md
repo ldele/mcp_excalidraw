@@ -319,6 +319,11 @@ role fits, on purpose, and is not counted (T-002); prefer a real role when one d
 
 **Declare `icon` on every glyph.** A small box with no label is the one thing inference cannot
 tell apart from a control: up to 28 px, a square reads as `checkbox?` and a circle as `radio?`.
+The glyph itself can be drawn inside it: `line`s in a declared `icon` are read as its strokes, not as
+components.
+
+**A control beside a title and its description** reads after both, when it is centred beside the two
+lines and alone there (a settings row). No need to line it up with either one.
 
 **Draw inside a declared chart.** Unlabelled shapes inside it (bars, areas, points, gridlines) are
 read as part of the chart, not as buttons or cards, so a chart can look like its data. Text and
@@ -496,7 +501,7 @@ names the cause when the reading is a few pixels from a different one. Each find
 | Rule | Severity | Fires when |
 |---|---|---|
 | `containment-near-miss` | error | an element overlaps a larger sibling but reaches 2–20px outside it, so it nests beside it, not inside (the footer 4.29px out that became a phantom screen) |
-| `row-split` | error | two boxes of a size (the shorter ≥ 75% of the taller) sit side by side but overlap vertically by half or less, so they read as two rows |
+| `row-split` | error | two boxes of a size (the shorter ≥ 75% of the taller) sit side by side but overlap vertically by half or less, so they read as two rows. Not for a control centred beside two stacked lines, nor inside a chart |
 | `bar-short` | error | a rectangle band flush to an edge spans ≥ 60% of it but misses the header / footer / sidebar test above |
 | `threshold-edge` | error | an undeclared box is 1px past a threshold: a 29px square, 19px text, a 7px-thin bar |
 | `oversized-annotation` | error | a transparent shape a person drew holds two or more components (KI-6) |

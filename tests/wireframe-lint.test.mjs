@@ -216,3 +216,29 @@ test('adjacent buttons overlapping by 6px stay an advisory', () => {
   );
   assert.deepEqual(rules(elements), ['advisory:sibling-overlap:m']);
 });
+
+// ─── Found by capturing running pages, 2026-12-22 ──────────────
+
+test('a control centred beside two lines is no row split: it reads as a block beside them', () => {
+  const elements = screen(text('name', 60, 100, 'Ada Lovelace', 14), text('mail', 60, 119, 'ada@example.com', 12),
+    rect('more', 300, 109, 16, 16, { role: 'icon' }));
+  assert.deepEqual(rules(elements), []);
+});
+
+test('text and an icon hold nothing, so nothing is told to move inside them', () => {
+  const elements = screen(
+    rect('bell', 300, 100, 20, 20, { role: 'icon' }), rect('count', 311, 94, 16, 16, { role: 'text', backgroundColor: '#14130f', label: { text: '2' } }),
+    text('long', 32, 200, 'A longer line of text', 14), text('zero', 26, 192, '0', 12));
+  assert.deepEqual(rules(elements).filter(r => r.startsWith('error')), []);
+});
+
+test("a chart's axis labels are not rows of the interface", () => {
+  const elements = screen(rect('plot', 32, 100, 400, 200, { role: 'chart' }),
+    text('zero', 40, 270, '0', 12), text('jan', 60, 282, 'Jan', 12), text('feb', 160, 282, 'Feb', 12));
+  assert.deepEqual(rules(elements), []);
+});
+
+test('two lists side by side and out of step still do not line up: errors', () => {
+  const rows = (id, x, y) => [0, 1, 2].map(i => rect(`${id}${i}`, x, y + i * 40, 200, 36, { role: 'list-item', backgroundColor: '#ffffff' }));
+  assert.ok(rules(screen(...rows('a', 32, 100), ...rows('b', 260, 120))).some(r => r.startsWith('error:row-split')));
+});

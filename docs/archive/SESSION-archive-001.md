@@ -4,6 +4,16 @@
 
 Rotated baton entries — older than the newest 10 kept in `.claude/SESSION.md`, moved here **verbatim** per ADR-018 D1. Newest entry on top. Append-only; never edited.
 
+## 2026-11-23 (a) — Claude Code — session closed; open items compiled; close-out STAGED
+- **Done (2026-11-20 to 21, DEVLOG):** T-029/T-030, ADR-007 decided and built, T-002/T-003,
+  PR 1 round 2 (2 of 2 hits), the header's Send button, T-031: all pushed, last `550a0e0`. (19 a)'s
+  staged deny rules were committed since. Today: FORK.md gained 8 missing rows for upstream files
+  we change; README rows corrected; a FRICTION line (`cpc-rotate`, 2nd).
+- **Owner's list:** artifact https://claude.ai/artifact/9ENqkvK1rPwCwNARrTgEp4 (checks, piled
+  decisions, ranked upstream candidates). CI has not run since `6414461` (KI-8): dispatch.
+- **Next:** PR 1 round 3, marks on single components (KI-3); KI-6's size ceiling first if wanted.
+- **Picks up:** a session with a browser pane, the owner at it for the round.
+
 ## 2026-11-19 (a) — Claude Code — cpc deny rules laid; STAGED
 - **Done:** `cpc-init --add deny-rules` laid `.claude/settings.json` (22 deny entries): the agent's
   own `git commit`, `push`, `merge`, `tag` are refused from the next session (DEVLOG 2026-11-19 (a)).

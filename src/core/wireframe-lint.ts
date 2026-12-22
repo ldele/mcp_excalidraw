@@ -14,7 +14,7 @@ import type { WireframeNode } from './wireframe.js';
 import {
   CONTAINMENT_TOLERANCE, EDGE_TOLERANCE, BAR_MAX_HEIGHT_RATIO, BAR_MIN_WIDTH_RATIO,
   SIDEBAR_MAX_WIDTH_RATIO, SIDEBAR_MIN_HEIGHT_RATIO, HEADING_MIN_FONT_SIZE, TICKBOX_MAX_SIZE,
-  DIVIDER_MAX_THICKNESS, rowOverlapRatio, isSquarish, declaredRole
+  DIVIDER_MAX_THICKNESS, besideAPair, rowOverlapRatio, isSquarish, declaredRole
 } from './reader-rules.js';
 
 export type LintSeverity = 'error' | 'advisory';
@@ -73,7 +73,16 @@ function overlap(a: Box, b: Box): { w: number; h: number } {
   };
 }
 
-function lintSiblings(siblings: WireframeNode[], out: LintFinding[]): void {
+// Text and icons hold nothing: a count on the corner of a bell, or two lines that touch, is not a
+// slip to correct by moving one inside the other.
+function canHold(node: WireframeNode): boolean {
+  return node.element.type !== 'text' && node.role !== 'icon' && node.role !== 'text' && node.role !== 'heading';
+}
+
+function lintSiblings(siblings: WireframeNode[], out: LintFinding[], parent?: WireframeNode): void {
+  // Read as a block beside the lines it is centred on, not in either one's row (reader-rules.ts).
+  const blocks = new Set(siblings.filter(node =>
+    besideAPair(node.box, siblings.filter(other => other !== node).map(other => other.box))));
   for (let i = 0; i < siblings.length; i++) {
     for (let j = i + 1; j < siblings.length; j++) {
       const first = siblings[i]!;
@@ -86,7 +95,7 @@ function lintSiblings(siblings: WireframeNode[], out: LintFinding[]): void {
         const out_ = excess(inner.box, outer.box);
         const fits = inner.box.w <= outer.box.w + CONTAINMENT_TOLERANCE &&
           inner.box.h <= outer.box.h + CONTAINMENT_TOLERANCE;
-        if (fits && out_ > CONTAINMENT_TOLERANCE && out_ <= NEAR_MISS_MAX) {
+        if (canHold(outer) && fits && out_ > CONTAINMENT_TOLERANCE && out_ <= NEAR_MISS_MAX) {
           out.push({
             ruleId: 'containment-near-miss', severity: 'error',
             elementId: inner.id, relatedId: outer.id, measured: round(out_),
@@ -109,7 +118,8 @@ function lintSiblings(siblings: WireframeNode[], out: LintFinding[]): void {
 
       // Side by side (no horizontal overlap) yet split into two rows by the reader.
       const heights = Math.min(first.box.h, later.box.h) / Math.max(first.box.h, later.box.h);
-      if (o.w <= 0 && heights >= ROW_MIN_HEIGHT_RATIO) {
+      const inRows = parent?.role !== 'chart' && !blocks.has(first) && !blocks.has(later);
+      if (inRows && o.w <= 0 && heights >= ROW_MIN_HEIGHT_RATIO) {
         const ratio = rowOverlapRatio(
           { top: first.box.y, bottom: first.box.y + first.box.h },
           later.box
@@ -237,7 +247,7 @@ function lintNode(
     });
   }
 
-  lintSiblings(node.children, out);
+  lintSiblings(node.children, out, node);
   for (const child of node.children) lintNode(child, node, frames, out);
 }
 

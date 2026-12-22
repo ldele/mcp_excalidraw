@@ -10,6 +10,23 @@ Older entries: [`docs/archive/DEVLOG-archive-001.md`](archive/DEVLOG-archive-001
 began on 2026-10-08; the archive holds everything older than the entries kept here (three since
 2026-11-16).
 
+## 2026-12-22 (b) — a captured screen reads and renders cleanly
+- **Why:** UI-Wizard now writes wireframes from running pages (`wireframe:capture`, its plan's step 1).
+  Real screens crashed the PNG render and gave false lint errors that hand-drawn ones rarely did.
+- **What:** (1) a shape far outside its frame ended the render process: the frame clips it, and resvg
+  aborts on so large a clipped layer. `src/core/render/off-frame.ts` leaves out, for the picture
+  only, what lies more than the frame's own size away. (2) `line`s inside a declared `icon` are its
+  strokes (`src/core/wireframe.ts`). (3) A control centred beside two stacked lines reads after both
+  (`besideAPair`, `src/core/reader-rules.ts`). (4) `row-split` skips such controls and a chart's
+  parts, and a text, heading or icon is no longer the container in `containment-near-miss`.
+- **Checked:** 63 drawings from this repo and four others, before and after: `row-split` 36 → 6, near-miss 6 → 5,
+  `sibling-overlap` 98 → 99. The reading order changed only in rows with a control beside a title and
+  its description, now title, description, control. Type checks, corpus, 37 browser tests and six of
+  the seven check scripts pass; `check-local-bind` failed once run beside seven others ("second
+  canvas server stayed running") and passed three times out of three alone.
+- **Rejected:** `besideAPair` with no height limit: it moved a large text card and hid real staggered lists.
+- **Opens:** (1) is a candidate for upstream, whose render path is the same file; not tried there.
+
 ## 2026-12-22 — wireframes drawn as the product, not as a sketch
 - **Why:** the owner asked for better wireframe fidelity. Six drawings from five projects had the
   right geometry under Excalidraw's defaults: 32px corners on every wide box, a double hand-drawn
@@ -44,16 +61,3 @@ began on 2026-10-08; the archive holds everything older than the entries kept he
   Windows opens a console; only `windowsHide` does.
 - **Opens:** a window cannot be seen headless, so the test reads the source; whether no window
   appears is Lucas's to see on his desktop.
-
-## 2026-11-27 — a recipe for menus and dialogs
-- **Why:** a desktop wireframe needs a menu row, an open menu with its groups and a dialog; §4
-  had no recipe for any of them.
-- **What:** `wireframe-conventions.md` §4 gains one: the menu row as a `header` of transparent
-  `button`s, an open menu as a `card` of `list-item`s with `divider`s, a dialog as a frame of its
-  own named *(dialog over S01)* with a flow from its entry. Drawn and read on port 3917 with
-  `dist/bin.js` 1.3.0: the reading nests as written, flow included, score 0 fallbacks, 0 orphans.
-  `npm run sync:skills` run.
-- **Rejected:** a dialog drawn over the screen inside its frame: it reads `card?`, a guess, and the
-  same as a card.
-- **Opens:** no `dialog` or `menu` role, and a dialog's place over its screen is not in the
-  reading; filed to the inbox the same day.

@@ -4,6 +4,15 @@
 
 Append-only. Newest entry on top. Never rewrite a past entry; correct with a new one.
 
+## 2026-12-22 (b) — Claude Code (from UI-Wizard) — captured screens read and render; STAGED
+- **Done (DEVLOG 2026-12-22 (b)):** the render crash on a shape far outside its frame is fixed; strokes in
+  a declared icon are its parts; a control beside a title and description reads after both; fewer
+  false `row-split` errors. `dist/` is rebuilt, so every project on the linked binary has it.
+  The entry below is committed and pushed (`8688488`).
+- **Checked:** the full gate. `check-local-bind` failed once under load, passed 3 of 3 alone. **Not run:** CI (KI-8).
+- **Next:** the owner on upstream's 157, still; whether to offer the crash fix upstream.
+- **Picks up:** any session here.
+
 ## 2026-12-22 — Claude Code (from UI-Wizard) — the product look; upstream's five PRs read; STAGED
 - **Done (DEVLOG 2026-12-22, ADR-008 accepted):** a role brings its look at creation; `look` for older
   drawings; symbols no longer change a label's font in a PNG; shapes in a declared chart are its
@@ -25,13 +34,3 @@ Append-only. Newest entry on top. Never rewrite a past entry; correct with a new
   `C:\Projects\mcp_excalidraw-upstream`, branch `t009-waypoints-2.2.0`; `t014-empty-sync.patch` is there.
 - **Next:** check #153; CI still unrun since `6414461` (KI-8); PR 1 round 3 (KI-3).
 - **Picks up:** a session with a browser pane, the owner at it for round 3.
-
-## 2026-11-23 (a) — Claude Code — session closed; open items compiled; close-out STAGED
-- **Done (2026-11-20 to 21, DEVLOG):** T-029/T-030, ADR-007 decided and built, T-002/T-003,
-  PR 1 round 2 (2 of 2 hits), the header's Send button, T-031: all pushed, last `550a0e0`. (19 a)'s
-  staged deny rules were committed since. Today: FORK.md gained 8 missing rows for upstream files
-  we change; README rows corrected; a FRICTION line (`cpc-rotate`, 2nd).
-- **Owner's list:** artifact https://claude.ai/artifact/9ENqkvK1rPwCwNARrTgEp4 (checks, piled
-  decisions, ranked upstream candidates). CI has not run since `6414461` (KI-8): dispatch.
-- **Next:** PR 1 round 3, marks on single components (KI-3); KI-6's size ceiling first if wanted.
-- **Picks up:** a session with a browser pane, the owner at it for the round.

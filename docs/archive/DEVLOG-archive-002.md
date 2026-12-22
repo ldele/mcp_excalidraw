@@ -4,6 +4,19 @@
 
 Rotated DEVLOG entries — moved here from `docs/DEVLOG.md` once it held more than 3, **verbatim** per cpc ADR-023 rule 13b and cpc ADR-053. Newest entry on top. Append-only; never edited.
 
+## 2026-11-27 — a recipe for menus and dialogs
+- **Why:** a desktop wireframe needs a menu row, an open menu with its groups and a dialog; §4
+  had no recipe for any of them.
+- **What:** `wireframe-conventions.md` §4 gains one: the menu row as a `header` of transparent
+  `button`s, an open menu as a `card` of `list-item`s with `divider`s, a dialog as a frame of its
+  own named *(dialog over S01)* with a flow from its entry. Drawn and read on port 3917 with
+  `dist/bin.js` 1.3.0: the reading nests as written, flow included, score 0 fallbacks, 0 orphans.
+  `npm run sync:skills` run.
+- **Rejected:** a dialog drawn over the screen inside its frame: it reads `card?`, a guess, and the
+  same as a card.
+- **Opens:** no `dialog` or `menu` role, and a dialog's place over its screen is not in the
+  reading; filed to the inbox the same day.
+
 ## 2026-11-21 — T-031 fixed: a line or arrow the page re-based is no edit
 - **Why:** T-031, found in (g): an agent's path whose first point is not the origin came back from
   a tab's first save as "moved, path reshaped — by human".

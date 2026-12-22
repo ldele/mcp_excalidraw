@@ -9,6 +9,7 @@ is off; docs_check rule 17 fails while any archived entry is missing here.
 
 ## DEVLOG-archive-002.md
 
+- **2026-11-27** — a recipe for menus and dialogs
 - **2026-11-21** — T-031 fixed: a line or arrow the page re-based is no edit
 - **2026-11-20** (g) — the header's "Send to Claude" button (ADR-007 option 3); T-031 found
 - **2026-11-20** (f) — PR 1 round 2: two human marks, both hits; the first round sent with the box

@@ -84,3 +84,31 @@ test('a row of cards of different heights with nothing stacked beside them stays
   );
   assert.deepEqual(order(elements), ['a', 'b', 'c']);
 });
+
+// Found by capturing running pages (2026-12-22): a control as tall as one line, centred beside two,
+// shares a row with neither, and was read between them.
+test('a control centred beside a title and its line under it reads before or after both', () => {
+  const pair = [text('name', 60, 100, 'Ada Lovelace', 14), text('mail', 60, 119, 'ada@example.com', 12)];
+  const mark = (id, x) => rect(id, x, 109, 16, 16, { role: 'icon' });
+  assert.deepEqual(order(screen(400, 300, ...pair, mark('more', 300))), ['name', 'mail', 'more']);
+  assert.deepEqual(order(screen(400, 300, mark('face', 32), ...pair)), ['face', 'name', 'mail']);
+  assert.deepEqual(order(screen(400, 300, mark('face', 32), ...pair, mark('more', 300))), ['face', 'name', 'mail', 'more']);
+});
+
+test('settings rows, each with its control centred beside two lines, stay one after the other', () => {
+  const row = (n, y) => [text(`t${n}`, 32, y, 'Close its chapters', 14), text(`d${n}`, 32, y + 19, 'When a book is closed', 12), rect(`c${n}`, 420, y + 7, 40, 20, { role: 'checkbox' })];
+  assert.deepEqual(order(screen(500, 300, ...row(1, 40), ...row(2, 90), ...row(3, 140))),
+    ['t1', 'd1', 'c1', 't2', 'd2', 'c2', 't3', 'd3', 'c3']);
+});
+
+test('a card off-centre beside two stacked cards is not pulled out of its row', () => {
+  const elements = screen(700, 500, rect('a', 32, 40, 300, 100, { role: 'card' }), rect('b', 32, 156, 300, 100, { role: 'card' }),
+    rect('c', 360, 40, 300, 100, { role: 'card' }), rect('d', 360, 156, 300, 100, { role: 'card' }));
+  assert.deepEqual(order(elements), ['a', 'c', 'b', 'd']);
+});
+
+test('a card beside two stacked ones, centred on their seam, is no control beside two lines', () => {
+  const elements = screen(700, 500, rect('a', 32, 40, 300, 100, { role: 'card' }), rect('b', 32, 156, 300, 100, { role: 'card' }),
+    rect('c', 360, 96, 300, 104, { role: 'card' }));
+  assert.deepEqual(order(elements), ['a', 'c', 'b']);
+});

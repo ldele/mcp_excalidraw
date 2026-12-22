@@ -42,6 +42,31 @@ export function sharesRow(band: { top: number; bottom: number }, box: Box): bool
   return rowOverlapRatio(band, box) > 0.5;
 }
 
+/**
+ * A box centred beside two stacked ones: a chevron beside a name and its e-mail, a switch beside a
+ * setting and its hint. As tall as one line, it overlaps each by about half and shares a clean row
+ * with neither, so it was read between them. It stands beside the pair, as a taller box would.
+ *
+ * Only a control-sized box, alone beside its pair: in two lists set side by side and out of step,
+ * every row is centred between two of the other list's, and those are rows that do not line up.
+ */
+export function besideAPair(box: Box, others: Box[]): boolean {
+  if (box.h > CONTROL_MAX_HEIGHT) return false;
+  const bottom = box.y + box.h;
+  const beside = others.filter(o => (o.x >= box.x + box.w || o.x + o.w <= box.x) &&
+    o.y < bottom && o.y + o.h > box.y);
+  return beside.some((a, i) => beside.some((b, j) => {
+    if (i === j || a.y > b.y || sharesRow({ top: a.y, bottom: a.y + a.h }, b)) return false;
+    const stacked = a.x < b.x + b.w && b.x < a.x + a.w;
+    const [top, foot] = [a.y, b.y + b.h];
+    const within = box.y >= top - CONTAINMENT_TOLERANCE && bottom <= foot + CONTAINMENT_TOLERANCE;
+    const centred = Math.abs(box.y + box.h / 2 - (top + foot) / 2) <= (foot - top) / 4;
+    const alone = !others.some(o => o !== a && o !== b && o.x < box.x + box.w && box.x < o.x + o.w &&
+      o.y < foot && o.y + o.h > top);
+    return stacked && within && centred && alone;
+  }));
+}
+
 // Square enough to be a tickbox, a radio, an avatar or an icon.
 export function isSquarish(box: Box): boolean {
   return box.w > 0 && box.h > 0 && Math.abs(box.w - box.h) / Math.max(box.w, box.h) < 0.25;
