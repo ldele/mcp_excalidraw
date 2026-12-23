@@ -4,6 +4,22 @@
 
 Rotated DEVLOG entries — moved here from `docs/DEVLOG.md` once it held more than 3, **verbatim** per cpc ADR-023 rule 13b and cpc ADR-053. Newest entry on top. Append-only; never edited.
 
+## 2026-12-23 — consumer reports: T-032, T-033, T-036 and T-037 fixed, T-035 in half
+- **Why:** six reports from other projects waited in the ticket inbox, the oldest since 2026-11-16.
+- **What:** T-037, worse than reported: one empty text kept a browser tab from loading the drawing at
+  all, not only a render; `prepareServerScene` keeps it. T-035: a stroke that starts in an approval
+  or Send box and runs out of it is a tick, if no larger than the box is long; that was the three
+  approval boxes. Its Send box is **not explained**: the stroke as reported passes the old rule too. T-036: an arrow end
+  drawn square to its shape stays square (`src/core/arrow-ends.ts`). T-033: `apply` reads the whole
+  patch first, so an unknown id changes nothing, and `<id>-label` is answered with its shape. T-032
+  was T-026's bug; its live remainder was text drawn with no `fontSize`, which came back as a person's.
+- **Checked:** the tests for each fault failed on the old code. Suite results are in the baton.
+- **Rejected:** counting any stroke that starts in a box (a loop round the screen may start there);
+  sending an update for `<id>-label` on to the shape (the report's one set a position, which a label
+  does not have).
+- **Upstream:** `891b02d`, three commits ahead. Merge deferred to the next change (the owner, today):
+  #156 replaces the header our Send button is in. `server.ts` was edited with that known (rule 2).
+
 ## 2026-12-22 (b) — a captured screen reads and renders cleanly
 - **Why:** UI-Wizard now writes wireframes from running pages (`wireframe:capture`, its plan's step 1).
   Real screens crashed the PNG render and gave false lint errors that hand-drawn ones rarely did.

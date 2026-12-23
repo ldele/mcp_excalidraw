@@ -8,6 +8,7 @@ and `cpc-rotate --file tickets`; `cpc-ticket list --all` adds the release that n
 
 | Ticket | Status | Closed | Title | Archive |
 |---|---|---|---|---|
+| T-038 | fixed | 2026-12-23 | A mark drawn inside a frame is hidden under the screen's filled shapes | [TICKETS-archive-001.md](TICKETS-archive-001.md) |
 | T-037 | fixed | 2026-12-23 | The node renderer fails on an empty text element: Scene restore lost element | [TICKETS-archive-001.md](TICKETS-archive-001.md) |
 | T-036 | fixed | 2026-12-23 | An arrow bound to two boxes is re-aimed at their centres, so a routed elbow arrow gets a diagonal last segment | [TICKETS-archive-001.md](TICKETS-archive-001.md) |
 | T-034 | fixed | 2026-12-23 | No dialog or menu role: a dialog drawn over its screen reads card?, and its place over the screen is not in the reading | [TICKETS-archive-001.md](TICKETS-archive-001.md) |

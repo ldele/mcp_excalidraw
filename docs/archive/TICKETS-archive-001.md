@@ -4,6 +4,13 @@
 
 Closed tickets, moved here from `docs/TICKETS.md` when they were closed, **verbatim** per cpc ADR-071, and listed in `TICKETS-INDEX.md`. Newest on top. Append-only; never edited.
 
+## T-038 — A mark drawn inside a frame is hidden under the screen's filled shapes
+- **Status:** fixed · 2026-12-23
+- **From:** mcp_excalidraw session (round 3 rehearsal) (1.3.0) · 2026-12-23
+- **Symptom:** The editor inserts what a person draws in a frame just below the frame in the stacking order (Excalidraw insertElement). Our convention draws the frame first and its contents after, so a ring or stroke on a filled button, card or sidebar is saved and attributed but not visible to the person.
+- **Reproduce:** Add a frame, then a filled header and button in it, frame first; in a tab, ring the button with the ellipse tool. Expected: the ring shows. Seen: it does not; with the frame last in the add array it does.
+- **Resolution:** DEVLOG 2026-12-23 (d): the tab holds a frame after its members
+
 ## T-032 — A tab's sync re-marks an agent's screen frame as drawn by a person, and the reader drops it as markup
 - **Status:** fixed · 2026-12-23
 - **From:** dnd_crawler_rust session (1.3.0) · 2026-11-16

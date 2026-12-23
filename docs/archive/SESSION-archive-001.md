@@ -4,6 +4,15 @@
 
 Rotated baton entries — older than the newest 10 kept in `.claude/SESSION.md`, moved here **verbatim** per ADR-018 D1. Newest entry on top. Append-only; never edited.
 
+## 2026-12-22 (b) — Claude Code (from UI-Wizard) — captured screens read and render; STAGED
+- **Done (DEVLOG 2026-12-22 (b)):** the render crash on a shape far outside its frame is fixed; strokes in
+  a declared icon are its parts; a control beside a title and description reads after both; fewer
+  false `row-split` errors. `dist/` is rebuilt, so every project on the linked binary has it.
+  The entry below is committed and pushed (`8688488`).
+- **Checked:** the full gate. `check-local-bind` failed once under load, passed 3 of 3 alone. **Not run:** CI (KI-8).
+- **Next:** the owner on upstream's 157, still; whether to offer the crash fix upstream.
+- **Picks up:** any session here.
+
 ## 2026-12-22 — Claude Code (from UI-Wizard) — the product look; upstream's five PRs read; STAGED
 - **Done (DEVLOG 2026-12-22, ADR-008 accepted):** a role brings its look at creation; `look` for older
   drawings; symbols no longer change a label's font in a PNG; shapes in a declared chart are its

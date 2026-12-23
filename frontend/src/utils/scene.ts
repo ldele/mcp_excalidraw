@@ -408,6 +408,31 @@ const bindArrowsToFrames = (
   })
 }
 
+// Fork (T-038): the editor puts what a person draws in a frame directly below that frame in the
+// stacking order. An agent draws the frame first and its contents after, so a mark on a filled
+// button was saved and could not be seen. Each frame moves to just after the last of its members
+// (their labels included), the order the editor itself keeps; nothing else changes place.
+const framesAfterMembers = <T extends Partial<ExcalidrawElement>>(elements: readonly T[]): T[] => {
+  const frameOf = new Map(elements.map(el => [el.id, el.frameId]))
+  const lastMember = new Map<string, number>()
+  elements.forEach((element, i) => {
+    const containerId = (element as { containerId?: string | null }).containerId
+    const frameId = element.frameId ?? (containerId ? frameOf.get(containerId) : null)
+    if (frameId) lastMember.set(frameId, i)
+  })
+  const movedAfter = new Map<number, T[]>()
+  const moved = new Set<T>()
+  elements.forEach((element, i) => {
+    const last = isFrame(element) ? lastMember.get(element.id!) : undefined
+    if (last === undefined || last < i) return
+    movedAfter.set(last, [...(movedAfter.get(last) || []), element])
+    moved.add(element)
+  })
+  if (moved.size === 0) return [...elements]
+  return elements.flatMap((element, i) =>
+    [...(moved.has(element) ? [] : [element]), ...(movedAfter.get(i) || [])])
+}
+
 export const prepareServerScene = (
   elements: readonly Partial<ExcalidrawElement>[],
   opts: {
@@ -461,16 +486,17 @@ export const prepareServerScene = (
     }
   }
 
-  // Preserve the original stacking order, including interleaved frames, images
-  // and freehand strokes. Newly expanded labels sit beside their container.
-  const ordered = bindArrowsToFrames(validated.flatMap(element => {
+  // Preserve the original stacking order, including interleaved images and
+  // freehand strokes; only a frame below its members moves (T-038). Newly
+  // expanded labels sit beside their container.
+  const ordered = framesAfterMembers(bindArrowsToFrames(validated.flatMap(element => {
     const next = isFrame(element) ? element
       : isImageElement(element) ? normalizeImageElement(element)
       : isFreedrawElement(element) ? normalizeFreedrawElement(element)
       : convertedById.get(element.id)
     if (!next) throw new Error(`Scene conversion lost element ${element.id}`)
     return [next, ...(generatedText.get(element.id!) || [])]
-  }), validated)
+  }), validated))
   // Excalidraw's `refreshTextDimensions` re-wraps `element.text`, not
   // `originalText` — and `text` already carries the line breaks computed for the
   // previous container size, as real newlines. Wrapping an already-wrapped
@@ -637,7 +663,7 @@ export const prepareSceneUpdate = (
   }
   const resultIds = new Set(result.map(el => el.id))
   if (resultIds.size !== result.length) throw new Error('Scene update produced duplicate element IDs')
-  return result
+  return framesAfterMembers(result)
 }
 
 // Fork (T-023): which server process, drawing and revision a tab's scene came from.

@@ -28,14 +28,15 @@
         }
 
         /* Fork (ADR-007 option 3): the Send button beside the toolbar, in the legend's approve green */
-        .send-round {
+        .round-controls, .send-round {
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-right: 8px;
             font-size: 12px;
             white-space: nowrap;
         }
+
+        .round-controls { margin-right: 8px; }
 
         .btn-send {
             height: var(--lg-button-size, 2.25rem);
@@ -58,9 +59,18 @@
             position: relative;
         }
 
-        /* Beside the toolbar, Send would push it off a narrow window: hang it underneath */
-        @media (max-width: 1199px) {
-            .send-round {
+        /* Beside the toolbar, Send and Review would push it off a narrow window: hang them
+           underneath. An open review panel takes 302px of the window */
+        @media (max-width: 1299px) {
+            .round-controls {
+                position: absolute;
+                top: calc(100% + 8px);
+                right: 0;
+                margin-right: 0;
+            }
+        }
+        @media (max-width: 1601px) {
+            .beside-panel .round-controls {
                 position: absolute;
                 top: calc(100% + 8px);
                 right: 0;
@@ -71,7 +81,44 @@
         /* Excalidraw's phone layout runs the toolbar itself past the edge, and keeps its own
            buttons down the right side: place Send by the window instead */
         @media (max-width: 729px) {
-            .send-round { position: fixed; top: 64px; right: 48px; }
+            .round-controls, .beside-panel .round-controls { position: fixed; top: 64px; right: 48px; }
+        }
+
+        /* Fork (ADR-002): the review panel, in Excalidraw's sidebar and its colours */
+        .review-panel .sidebar-tabs-root { min-height: 0; padding-bottom: 0; }
+        .review-panel .sidebar-tabs-root [role=tablist] { gap: 8px; padding: 0 12px 12px; }
+        .review-panel .sidebar-tabs-root [role=tabpanel] { min-height: 0; overflow-y: auto; }
+        .review-title { margin: 0; font-size: 16px; font-weight: 600; }
+        .review-summary, .review-empty { margin: 0; padding: 12px; font-size: 13px; }
+        .review-list { list-style: none; margin: 0; padding: 0 12px 12px; }
+        .review-list li + li { margin-top: 8px; }
+
+        .excalidraw .review-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            padding: 10px;
+            text-align: left;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 1.4;
+            color: inherit;
+            background: transparent;
+            border: 1px solid var(--sidebar-border-color, #d7d5cc);
+            border-radius: var(--border-radius-lg, 8px);
+        }
+
+        .excalidraw .review-row:hover { background: var(--button-hover-bg, #f1f0ff); }
+        .excalidraw .review-row:focus-visible { outline: 2px solid var(--color-primary, #6965db); outline-offset: 1px; }
+        .review-swatch { flex: none; width: 12px; height: 12px; margin-top: 3px; border-radius: 3px; }
+        .review-text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+        .review-text small { opacity: 0.75; }
+
+        .review-send {
+            display: flex;
+            justify-content: flex-end;
+            padding: 12px;
+            border-top: 1px solid var(--sidebar-border-color, #d7d5cc);
         }
 
         .btn-secondary {

@@ -54,7 +54,7 @@ Three measures, because "it looked right" has already proved too weak a bar once
 
 | PR | Scope | Status | Spec |
 |----|-------|--------|------|
-| 1  | Run the two-way markup round with a human end to end; fix what it exposes | in progress — ran 2026-08-07, fixed what it exposed; round 1 of the measurement 2026-11-17 gave one mark (a miss, a hit since KI-10's fix); round 2, 2026-11-20, the first sent with the Send box, gave two marks, both hits (KI-3); round 3 wants marks on single components | — |
+| 1  | Run the two-way markup round with a human end to end; fix what it exposes | in progress — ran 2026-08-07, fixed what it exposed; round 1 of the measurement 2026-11-17 gave one mark (a miss, a hit since KI-10's fix); round 2, 2026-11-20, the first sent with the Send box, gave two marks, both hits (KI-3); round 3, 2026-12-23, was set up on a drawing and not run: marks come from screens the owner has used, so it waits for complaints about the review panel | — |
 | 2  | Fixture corpus + test harness: `.excalidraw` in, expected reading out | **done 2026-08-01** | `docs/specs/SPEC-001-fixture-corpus.md` |
 | 3  | `wireframe --score`: emit fallback and uncertainty counts as a number | **done 2026-08-01** | — |
 | 4  | Geometry lint: check a drawing against the conventions, report the cause | **done 2026-11-17** (`5c5daf6`) — `wireframe --lint`, eight rules calibrated on the corpus | `docs/specs/SPEC-008-geometry-lint.md` |
@@ -88,8 +88,9 @@ none of it is enforced:
 flag on `wireframe` with the findings also under `lint` in `wireframe --json`, computed from
 `readWireframe`'s own model so the lint can never disagree with the reader about containment;
 two severities, with only reading-affecting rules as errors; reporting only, no exit-code gate
-until the tolerances are calibrated. The browser panel lands afterwards as a thin view over that
-contract rather than a second implementation of the rules.
+until the tolerances are calibrated. The browser panel landed on 2026-12-23 as a thin view over that
+contract (`frontend/src/ReviewPanel.tsx`): the marks and the findings. Round history, fixing a
+finding from the panel and answering a mark in it are not built.
 
 **Before building:** the numeric tolerances are unvalidated (ADR-002 Confidence, ⚠). Calibrate them
 against the five corpus fixtures — `undeclared-content.excalidraw` is already a deliberately bad

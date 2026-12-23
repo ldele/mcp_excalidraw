@@ -10,6 +10,22 @@ Older entries: [`docs/archive/DEVLOG-archive-001.md`](archive/DEVLOG-archive-001
 began on 2026-10-08; the archive holds everything older than the entries kept here (three since
 2026-11-16).
 
+## 2026-12-23 (d) — a mark on a filled button shows (T-038); the review panel
+- **Why:** round 3 was set up on drawings of a review panel. Its rehearsal found marks saved and
+  attributed but invisible, and the owner had nothing to mark: complaints come from using a thing, not
+  from a drawing of it. Their choice: fix the bug, build a small panel, review that (KI-3).
+- **T-038:** the editor puts what a person draws in a frame directly below the frame, and we draw the
+  frame first, so every filled component covered the mark. The tab now holds a frame after its members
+  (`framesAfterMembers`, `frontend/src/utils/scene.ts`). The server's order, the change log and the
+  reading are as they were.
+- **The panel:** `frontend/src/ReviewPanel.tsx`, in Excalidraw's own sidebar: marks with what each was
+  matched to, and the lint's findings. The page runs `readWireframe` itself on `/api/elements`, through
+  `src/core/review-list.ts`, so there is no route to add to upstream's `server.ts` and no second set of
+  rules (ADR-002). It shows marks before they are sent: the hold is on the agent (ADR-007).
+- **Rejected:** selecting a mark when it is shown. The next colour picked would recolour the component;
+  it is outlined instead. Left for later: round history, fixing a finding, answering a mark.
+- **Opens:** T-039. Below 1100px the panel lies over the canvas and closes when the canvas is clicked.
+
 ## 2026-12-23 (c) — upstream merged to `891b02d`; Send sits beside its compact toolbar
 - **Why:** the owner's decision of the same day: three commits behind, one of them our own #153.
 - **What:** seven conflicts. `server.ts`, the state check, `ci.yml`, `package.json` and the README keep
@@ -36,19 +52,3 @@ began on 2026-10-08; the archive holds everything older than the entries kept he
   the same); geometry alone for what is inside (three covered rows would have been the dialog's).
 - **Opens:** a dimmed layer over the whole screen still holds everything on it; the skill says not
   to draw one.
-
-## 2026-12-23 — consumer reports: T-032, T-033, T-036 and T-037 fixed, T-035 in half
-- **Why:** six reports from other projects waited in the ticket inbox, the oldest since 2026-11-16.
-- **What:** T-037, worse than reported: one empty text kept a browser tab from loading the drawing at
-  all, not only a render; `prepareServerScene` keeps it. T-035: a stroke that starts in an approval
-  or Send box and runs out of it is a tick, if no larger than the box is long; that was the three
-  approval boxes. Its Send box is **not explained**: the stroke as reported passes the old rule too. T-036: an arrow end
-  drawn square to its shape stays square (`src/core/arrow-ends.ts`). T-033: `apply` reads the whole
-  patch first, so an unknown id changes nothing, and `<id>-label` is answered with its shape. T-032
-  was T-026's bug; its live remainder was text drawn with no `fontSize`, which came back as a person's.
-- **Checked:** the tests for each fault failed on the old code. Suite results are in the baton.
-- **Rejected:** counting any stroke that starts in a box (a loop round the screen may start there);
-  sending an update for `<id>-label` on to the shape (the report's one set a position, which a label
-  does not have).
-- **Upstream:** `891b02d`, three commits ahead. Merge deferred to the next change (the owner, today):
-  #156 replaces the header our Send button is in. `server.ts` was edited with that known (rule 2).

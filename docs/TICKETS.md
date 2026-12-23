@@ -32,6 +32,13 @@ created.
      - **Note:** date — what triage changed (optional; `cpc-ticket triage --id N --note` adds it)
      - **Resolution:** — (while open) | a DEVLOG date, a CHANGELOG version, KI-N, or why not -->
 
+## T-039 — Relabelling a transparent placeholder turns it into a mark
+- **Status:** open · 2026-12-23
+- **From:** mcp_excalidraw session (round 3 rehearsal) (1.3.0) · 2026-12-23
+- **Symptom:** A person who types on a labelled shape edits its label. When the shape has no fill, wireframe then lists the whole placeholder as an annotation and drops it from the screen, though it has a declared role.
+- **Reproduce:** Draw a transparent rectangle with role image and a label in a frame; in a tab, use the text tool on it and type. wireframe lists it under Annotations (collectMarkup in src/core/wireframe.ts looks at origin and fill only).
+- **Resolution:** —
+
 ## T-035 — A tick drawn in an approval or Send box is not read when its stroke runs below the box
 - **Status:** triaged · 2026-12-23
 - **From:** Scribe session (UI batch C) (1.3.0) · 2026-12-05

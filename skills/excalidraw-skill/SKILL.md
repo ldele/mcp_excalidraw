@@ -402,6 +402,9 @@ it is far cheaper and more precise than asking them to describe edits in prose.
    > screen's Approved box when it is done, and click 'Send to Claude' at the top right
    > of the page (or tick the box in the key) when the whole round is done. I won't look
    > until you do."
+
+   The page's "Review" button opens a panel that lists each mark with the component it was
+   matched to, so the person can see a wrong match and draw it again before sending.
 3. **Wait for the send** with `watch --until-sent` (`wait_for_changes` with
    `untilSent: true`), and do nothing else meanwhile (ADR-007): do not read the
    canvas, do not draw on it, do not comment on it in chat. The person's edits are

@@ -119,6 +119,10 @@ the natural positive case.
 `ruleId`, `severity`, `elementId`, human-readable `message`, and the measured value that triggered it.
 Renaming a rule id is then a breaking change for the panel.
 
+**Built, 2026-12-23.** The panel does not request `wireframe --json`: no server route serves it, and one
+would be ours to carry in upstream's `server.ts`. The page runs `readWireframe` on `/api/elements`
+through `src/core/review-list.ts`, so it is still the one reader, on one snapshot.
+
 **Not covered.** The lint judges geometry against the conventions. It cannot tell whether the
 *design* is any good, and it does not check role correctness — a button correctly declared `input`
 is a lint pass and a design error. Nor does it address KI-4 (a note binding to the wrong component),

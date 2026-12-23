@@ -518,7 +518,9 @@ test('browser PNG export embeds native editable metadata and respects frame scop
   const scopedScene = JSON.parse(extractPngScene(Buffer.from(frameResult.data, 'base64')));
   expect(scopedScene.type).toBe('excalidraw');
   expectFrame(scopedScene.elements);
-  expect(scopedScene.elements.map(e => e.id)).toEqual(frameScene().map(e => e.id));
+  // Fork (T-038): the tab keeps a frame after its members, so a mark drawn in it shows
+  const [frame, ...members] = frameScene().map(e => e.id);
+  expect(scopedScene.elements.map(e => e.id)).toEqual([...members, frame]);
 
   const childResponse = await request.post('/api/export/image', {
     data: { format: 'png', renderer: 'browser', embedScene: true, elementIds: ['text-repro-1'] },

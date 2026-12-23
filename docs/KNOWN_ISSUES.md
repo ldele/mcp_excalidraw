@@ -57,6 +57,12 @@ Open weaknesses, recurring failures, workarounds. Log a bug the second time it a
   take the measurement from the next real review, when screens are drawn for a project and the
   owner marks them up because they want changes; read the round with `changes`, confirm each
   mark's target with the owner, and record it as round 2.
+- **2026-12-23, round 3, set up and not run:** three screens of a review panel nobody had built. The
+  owner, again, had nothing to change on a drawing that looked fine: "I won't have many complaints
+  before testing it live". So the round comes from **something they have used**: the panel is built
+  (DEVLOG 2026-12-23 (d)); when it annoys them, its real screens go on the canvas for marking. Ask
+  what each mark meant **with the panel closed**, since it shows the match and would lead the answer.
+  The rehearsal found T-038: until then a mark on a filled component could not be seen.
 
 ## KI-4 — a note beside a card can bind to the wrong component
 - **Symptom:** in `tests/fixtures/annotated.excalidraw`, the note "show VAT breakdown" sits level

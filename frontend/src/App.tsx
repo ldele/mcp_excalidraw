@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import {
   Excalidraw,
+  Sidebar,
   convertToExcalidrawElements,
   CaptureUpdateAction,
   exportToBlob,
@@ -26,6 +27,9 @@ import { CanvasToolbar } from './CanvasToolbar'
 import { SendButton } from './SendButton'
 import type { SendStatus } from './SendButton'
 import { SEND_BOX_ID, sendTick } from '../../src/core/send-tick'
+// Fork (ADR-002): the review panel, in Excalidraw's own sidebar
+import { ReviewPanel, REVIEW_PANEL } from './ReviewPanel'
+import { isLegendId } from '../../src/core/markup-intent'
 import type { ServerElement, CanvasIdentity } from './utils/scene'
 import type { MermaidConfig } from '@excalidraw/mermaid-to-excalidraw'
 
@@ -139,7 +143,12 @@ const SCENE_MUTATIONS = new Set([
   'element_created', 'element_updated', 'element_deleted', 'elements_batch_created'
 ]);
 // Excalidraw hides its theme toggle once the theme prop is set.
-const UI_OPTIONS = { canvasActions: { toggleTheme: true } };
+// Fork: a sidebar can stay docked from 1100px, where Excalidraw asks for 1229; below that it lies
+// over the canvas and closes when the canvas is clicked.
+const DOCK_BREAKPOINT = 1100;
+const SIDEBAR_WIDTH = 302;
+const OUTLINE_MS = 4000;
+const UI_OPTIONS = { canvasActions: { toggleTheme: true }, dockedSidebarBreakpoint: DOCK_BREAKPOINT };
 
 
 function App(): JSX.Element {
@@ -177,6 +186,13 @@ function App(): JSX.Element {
   // Fork (ADR-007 option 3): the button shows only on a scene with the legend's Send box
   const [hasSendBox, setHasSendBox] = useState<boolean>(false)
   const [sendStatus, setSendStatus] = useState<SendStatus>('idle')
+  // Fork (ADR-002): the review panel is offered on a scene with screens
+  const [hasScreens, setHasScreens] = useState<boolean>(false)
+  const [reviewOpen, setReviewOpen] = useState<boolean>(false)
+  const [reviewDocked, setReviewDocked] = useState<boolean>(true)
+  // Set by the open panel: reads the server's scene again
+  const refreshReviewRef = useRef<(() => void) | null>(null)
+  const outlineTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const syncInFlightRef = useRef<boolean>(false)
   const suppressAutoSyncCountRef = useRef<number>(0)
@@ -317,6 +333,7 @@ function App(): JSX.Element {
     if (identityCurrentRef.current && serverIdentityRef.current && typeof rev === 'number') {
       serverIdentityRef.current.rev = rev
     }
+    refreshReviewRef.current?.()
   }
 
   // Every full scene from the server comes through here. A tab that outlived its
@@ -349,6 +366,7 @@ function App(): JSX.Element {
       ? { instanceId: identity.instanceId, sceneId: identity.sceneId, rev: typeof identity.rev === 'number' ? identity.rev : 0 }
       : null
     identityCurrentRef.current = true
+    refreshReviewRef.current?.()
     if (keepTab) {
       console.warn(`The canvas server restarted under this tab; sending the tab's ${scene.length} elements back to it`)
       await syncToBackend()
@@ -1024,6 +1042,25 @@ function App(): JSX.Element {
     }
   }
 
+  // Fork (ADR-002): bring a mark and what it was matched to into view, and outline both for a
+  // moment. Not selected: the colour picked for the next mark would recolour a selected component.
+  const showOnCanvas = (ids: string[]): void => {
+    const api = excalidrawAPIRef.current
+    if (!api) return
+    const wanted = new Set(ids)
+    const elements = api.getSceneElements().filter(el => wanted.has(el.id))
+    if (elements.length === 0) return
+    const outline = (elementsToHighlight: typeof elements | null): void =>
+      api.updateScene({ appState: { elementsToHighlight }, captureUpdate: CaptureUpdateAction.NEVER })
+    outline(elements)
+    if (outlineTimerRef.current) clearTimeout(outlineTimerRef.current)
+    outlineTimerRef.current = setTimeout(() => outline(null), OUTLINE_MS)
+    api.scrollToContent(elements, {
+      fitToContent: true, maxZoom: 1, animate: true, duration: 300,
+      canvasOffsets: { right: SIDEBAR_WIDTH }
+    })
+  }
+
   const syncDisabled = syncStatus === 'syncing' || !excalidrawAPI || !isConnected || sceneLoadStatus !== 'ready'
   const clearDisabled = !isConnected || sceneLoadStatus !== 'ready'
 
@@ -1033,14 +1070,25 @@ function App(): JSX.Element {
     : lastSyncTime ? `Last sync: ${formatSyncTime(lastSyncTime)}` : 'Not synced yet'
 
   // Fork (ADR-007 option 3): Send sits beside upstream's toolbar, on a scene with a Send box
+  const sendButton = hasSendBox && (
+    <SendButton
+      status={sendStatus}
+      disabled={!isConnected || sceneLoadStatus !== 'ready'}
+      onSend={() => void sendRound()}
+    />
+  )
+  // With the panel open Send is in the panel, which may lie over this corner.
   const renderTopRightUI = (): JSX.Element => (
-    <div className="canvas-controls">
-      {hasSendBox && (
-        <SendButton
-          status={sendStatus}
-          disabled={!isConnected || sceneLoadStatus !== 'ready'}
-          onSend={() => void sendRound()}
-        />
+    <div className={`canvas-controls${reviewOpen ? ' beside-panel' : ''}`}>
+      {(hasSendBox || hasScreens) && (
+        <div className="round-controls">
+          {!reviewOpen && sendButton}
+          {hasScreens && (
+            <Sidebar.Trigger name={REVIEW_PANEL} tab="marks" className="review-trigger" title="Marks and drawing quality">
+              Review
+            </Sidebar.Trigger>
+          )}
+        </div>
       )}
       <CanvasToolbar
         isConnected={isConnected}
@@ -1118,6 +1166,8 @@ function App(): JSX.Element {
               // Fork (ADR-007 option 3): a cheap scan, and a re-render only when it flips
               const sendBoxNow = _elements.some(el => el.id === SEND_BOX_ID && !el.isDeleted)
               if (sendBoxNow !== hasSendBox) setHasSendBox(sendBoxNow)
+              const screensNow = _elements.some(el => el.type === 'frame' && !el.isDeleted && !isLegendId(el.id))
+              if (screensNow !== hasScreens) setHasScreens(screensNow)
               scheduleAutoSync()
             }}
             initialData={{
@@ -1126,7 +1176,19 @@ function App(): JSX.Element {
                 theme
               }
             }}
-          />
+          >
+            {hasScreens && (
+              <ReviewPanel
+                docked={reviewDocked}
+                onDock={setReviewDocked}
+                onOpenChange={setReviewOpen}
+                onRefreshReady={refresh => { refreshReviewRef.current = refresh }}
+                onShow={showOnCanvas}
+              >
+                {sendButton}
+              </ReviewPanel>
+            )}
+          </Excalidraw>
         </div>
       </div>
     </div>
