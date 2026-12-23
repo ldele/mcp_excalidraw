@@ -1,4 +1,4 @@
-<!-- status: active · updated: 2026-11-20 · class: append-only -->
+<!-- status: active · updated: 2026-12-23 · class: append-only -->
 
 # ADR-007 — A person's markup reaches the agent when they send it, not while they draw
 
@@ -133,7 +133,8 @@ trying to tick it with the selection tool: the header's "Send to Claude" button,
 with the Send box, draws a tick in the box and saves through the ordinary sync, so the rule above
 is unchanged. `tests/send-tick.test.mjs` (the tick passes the rule; a second click sends again)
 and `tests/browser/send-button.spec.mjs` (no box, no button; a click sends); live, a click made
-`watch --until-sent` return the round once.
+`watch --until-sent` return the round once. Since 2026-12-23 upstream has no header (#156): the
+button sits beside its compact toolbar (`frontend/src/SendButton.tsx`), the rule unchanged.
 
 ## Consequences
 

@@ -1,4 +1,4 @@
-// The header's "Send to Claude" button (ADR-007 option 3, SPEC-009).
+// The "Send to Claude" button beside the canvas toolbar (ADR-007 option 3, SPEC-009).
 //
 // It shows only on a scene with the legend's Send box; a click draws a tick in the box and saves
 // the scene, and the server then holds a sent round by the one send rule (src/core/send-box.ts).
@@ -43,7 +43,7 @@ test('a click ticks the Send box and the server reads the round as sent', async 
   await page.goto('/');
   await expect(sendButton(page)).toBeEnabled();
   await sendButton(page).click();
-  await expect(page.getByText('✅ Sent')).toBeVisible();
+  await expect(page.getByText('Sent', { exact: true })).toBeVisible();
 
   const elements = await scene(request);
   const state = sendState(elements);
@@ -53,3 +53,19 @@ test('a click ticks the Send box and the server reads the round as sent', async 
   expect(tick).toMatchObject({ type: 'line', origin: 'human' });
   expect(tickId.startsWith('legend-send-tick-')).toBe(true);
 });
+
+// Beside the compact toolbar, Send once pushed Sync and Clear past the edge of an 800px window.
+// On a phone's width upstream's toolbar runs past the edge by itself, so only Send is held there.
+for (const width of [1280, 1200, 1199, 800, 390]) {
+  test(`the canvas controls are on screen and can be clicked at ${width}px`, async ({ page, request }) => {
+    expect((await request.post('/api/elements/batch', { data: { elements: legend } })).ok()).toBeTruthy();
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto('/');
+    for (const name of ['Send to Claude', ...(width < 730 ? [] : ['Sync to Backend', 'Clear Canvas'])]) {
+      const button = page.getByRole('button', { name, exact: true });
+      await expect(button).toBeEnabled();
+      await expect(button).toBeInViewport({ ratio: 1 });
+      await button.click({ trial: true }); // fails when something else covers it
+    }
+  });
+}

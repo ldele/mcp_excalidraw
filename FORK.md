@@ -6,8 +6,8 @@ kept for our own use. Not published, not intended for distribution.
 | | |
 |---|---|
 | Fork point | `505f4c6` |
-| Last upstream merge | 2026-11-16 — upstream **2.2.0** at `81720ac` (SPEC-004); before it 2026-10-07 (2.1.2) and 2026-08-07 |
-| Upstream now | `891b02d` (2026-12-23), **three commits we have not merged**: `4104b33`, our waypoint fix (#153); `bc1c656`, a 10 MiB cap on Obsidian decompression (#159); `891b02d`, a compact toolbar in place of the header (#156). The merge is the next change, decided 2026-12-23 — see [Upstream 2.2.0](#upstream-220-merged-2026-11-16) for the last one |
+| Last upstream merge | 2026-12-23 — three commits after 2.2.0, up to `891b02d`, on `main` as `d4ad75b`; before it 2026-11-16 (2.2.0, SPEC-004), 2026-10-07 (2.1.2) and 2026-08-07 |
+| Upstream now | `891b02d` (2026-12-23), nothing we have not merged. Open there and worth watching: #157 (a stale tab's sync is refused, KI-7) and #155 (Mermaid without a browser tab; it conflicts with ours in twelve files) |
 | Our version | **1.3.0**, our own line: the package is private and renamed, so it does not borrow upstream's number |
 | Package name | `@ldele/mcp-excalidraw-server`, `"private": true` |
 | Binary | `excalidraw-canvas` |
@@ -47,9 +47,9 @@ The package is renamed and marked private so a stray `npm publish` fails loudly.
   waypoints (T-009), the origin guard (T-015), the scene saved per port (T-023), and a change log
   that stays in step with upstream's opt-in store (SPEC-004).
 
-Against upstream 2.2.0 the whole difference is 146 files, +29,964 −2,491 (docs, `.claude/` and
-`tools/` left out; measured 2026-11-23), and most of it is tests: 75 files, +22,452, most of them
-stored drawings and their readings. `src/` is +4,637 −141 over 31 files.
+Against upstream at `891b02d` the whole difference is 171 files, +32,876 −2,512 (docs, `.claude/` and
+`tools/` left out; measured 2026-12-23), and most of it is tests: 87 files, +24,682, most of them
+stored drawings and their readings. `src/` is +5,242 −146 over 43 files.
 
 ## What we removed
 
@@ -76,7 +76,7 @@ merged cleanly in 2.2.0. Where we touch upstream's files, and what fails if a me
 | `src/server.ts`, every route that writes elements | records its changes inside upstream's `commitCanvasMutation`, through `commitTracked`, which puts the change log back whenever upstream puts the store back (SPEC-004) | `tests/server-contract.test.mjs`, *a write the checkpoint refuses leaves no change record* |
 | `src/core/scene-store.ts`, `startServer` in `src/server.ts` | our store is off when `EXCALIDRAW_DATA_DIR` turns upstream's on, so only one runs (SPEC-004) | `tests/server-contract.test.mjs`, *with EXCALIDRAW_DATA_DIR set, upstream keeps the scene…* |
 | `src/server.ts`, `POST /api/elements/sync` | reconciles per element, in one commit, instead of clearing and rewriting the store; refuses an empty sync against a non-empty canvas unless `allowEmpty`; an untouched shape takes the reference to the label the tab expanded, without a record (SPEC-004) | state check *bound arrows follow a shape an agent moves after a tab has synced*; `tests/server-contract.test.mjs`; upstream's *browser PNG export embeds native editable metadata* |
-| `src/server.ts`, `resolveArrowBindings` | an end the caller drew square to its shape stays square, from `src/core/arrow-ends.ts` (T-036): four lines inside our waypoint fix (T-009, SPEC-003), which upstream merged as yctimlin/mcp_excalidraw#153 (`4104b33`). Until we merge that, git marks the function as one conflict: keep ours | `tests/server-contract.test.mjs`, *a routed arrow keeps its square ends*; `tests/arrow-ends.test.mjs` |
+| `src/server.ts`, `resolveArrowBindings` | an end the caller drew square to its shape stays square, from `src/core/arrow-ends.ts` (T-036): four lines inside our waypoint fix, which is upstream's own since #153. On a conflict here keep ours | `tests/server-contract.test.mjs`, *a routed arrow keeps its square ends*; `tests/arrow-ends.test.mjs` |
 | `src/server.ts`, ahead of `cors()` and on `verifyClient` | the origin guard, from `src/core/origin-guard.ts` (T-015) | state check *requests from another site are refused* |
 | `src/server.ts`, seven touches | the scene store, from `src/core/scene-store.ts`, loaded before `listen`, flushed on shutdown (T-023) | `tests/browser/server-restart.spec.mjs` |
 | `src/server.ts`, `DELETE /api/elements/:id` | takes the element's bound labels with it, in the same commit, from `src/core/bound-text.ts`, and returns every id it removed (T-025); upstream 2.2.0's route still leaves them | `tests/server-contract.test.mjs` |
@@ -84,7 +84,7 @@ merged cleanly in 2.2.0. Where we touch upstream's files, and what fails if a me
 | `recenterBoundShapeTextElements` in `frontend/src/utils/scene.ts` | places a bound label by its `textAlign` and `verticalAlign`, 5px from the edge as Excalidraw does, where upstream's always centres it, so a `textAlign: "left"` label was stored, read back and drawn centred (T-004); upstream 2.2.0 still centres | `tests/label-align.test.mjs` |
 | `prepareServerScene` in `frontend/src/utils/scene.ts`, `bindArrowsToFrames` | binds an arrow whose `start` or `end` names a frame to that frame, on both sides, as the export does: upstream keeps frames out of the skeleton converter (#110), so an agent's arrow to a frame came back unbound and the tab's first sync reported it as a person's edit, which the reading then took for markup (SPEC-005); upstream 2.2.0 still drops it | `tests/frame-screens.test.mjs`, *a tab's load keeps an agent's arrow bound to the frame it names* |
 | `frontend/src/App.tsx`, `handleWebSocketMessage`; `prepareSceneUpdate` in `frontend/src/utils/scene.ts` | an agent's create, update or delete prepares only the touched elements and their neighbours, and skips upstream's `pauseSceneSync`, whose read-only flip dropped a stroke being drawn; the whole-scene path stays as the fallback (T-029, T-030) | `tests/scene-update.test.mjs` |
-| `frontend/src/App.tsx` header, `frontend/index.html` (`.btn-send`) | a "Send to Claude" button, shown only on a scene with the legend's Send box: it draws a tick in the box, from `src/core/send-tick.ts`, and saves through the ordinary sync, so the agent sees a person's tick (ADR-007 option 3). `syncToBackend` now resolves whether the save went through | `tests/browser/send-button.spec.mjs`, `tests/send-tick.test.mjs` |
+| `frontend/src/App.tsx`, `renderTopRightUI`; `frontend/index.html` (`.send-round`, `.btn-send`) | a "Send to Claude" button, `frontend/src/SendButton.tsx`, beside upstream's `CanvasToolbar` (left as upstream wrote it) and under it in a window below 1200px, shown only on a scene with the legend's Send box: it draws a tick in the box, from `src/core/send-tick.ts`, and saves through the ordinary sync, so the agent sees a person's tick (ADR-007 option 3). `syncToBackend` now resolves whether the save went through | `tests/browser/send-button.spec.mjs`, `tests/send-tick.test.mjs` |
 | `src/core/normalize.ts`, `convertTextToLabel` and the update path | carries a label's `fontSize`, `fontFamily`, `textAlign` and `verticalAlign` from the shape onto its label (`LABEL_STYLE_KEYS` in `src/types.ts`), where upstream wraps the text alone and the label is drawn in the default font (`505e8fe`; T-013 is the export side). In the collision zone (rule 2) | `tests/server-contract.test.mjs`, `tests/frontend-echo.test.mjs` |
 | `src/core/normalize.ts`, `prepareElement` | fills the style keys an author left out of a shape with a declared role, from `src/core/product-look.ts` (ADR-008) | `tests/product-look.test.mjs` |
 | `src/core/expand-elements.ts`, `roundness` | an explicit `roundness: null` (square) stays square in an export; upstream 2.2.0 takes it for "not given" and writes the default corner | `tests/product-look.test.mjs`, *a square corner* |

@@ -31,7 +31,7 @@ async function boot(env) {
 }
 
 const crash = child => new Promise(resolve => {
-  if (!child || child.exitCode !== null) return resolve();
+  if (!child || child.exitCode !== null || child.signalCode !== null) return resolve();
   child.once('exit', resolve);
   child.kill('SIGKILL');
 });
@@ -99,7 +99,7 @@ test('a tab keeps its drawing when its server comes back empty, and gives it bac
   const { instanceId } = await get('/health');
 
   await crash(server);
-  await expect(page.getByText('Disconnected', { exact: true })).toBeVisible();
+  await expect(page.getByRole('status', { name: 'Disconnected', exact: true })).toBeVisible();
   server = await boot(memory);
   expect(await ids()).toEqual([]);
   expect((await get('/health')).instanceId).not.toBe(instanceId);

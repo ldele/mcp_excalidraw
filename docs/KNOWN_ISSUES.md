@@ -1,4 +1,4 @@
-<!-- status: active · updated: 2026-12-22 · class: living -->
+<!-- status: active · updated: 2026-12-23 · class: living -->
 
 # KNOWN ISSUES
 

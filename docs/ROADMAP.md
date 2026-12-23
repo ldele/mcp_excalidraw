@@ -1,4 +1,4 @@
-<!-- status: active · updated: 2026-11-20 · class: living -->
+<!-- status: active · updated: 2026-12-23 · class: living -->
 
 # ROADMAP
 
@@ -197,6 +197,12 @@ second finding is the other side of the same coin: **upstream's new tests check 
 ours never did.** One caught a gap as old as our per-element sync: after a tab's sync, a
 labelled shape did not name its label. The third is smaller: upstream's tests run on Linux, and one of its
 checks cannot pass on Windows, its own copy included.
+
+**Merged 2026-12-23** — three commits after 2.2.0, up to `891b02d`, seven conflicting files
+(DEVLOG 2026-12-23 (c)). Six kept our side; the seventh, the page, lost its header to upstream's
+compact toolbar (#156), and our Send button moved beside it. The lesson: **a clean merge of a page
+says nothing about how it looks.** Every test passed while Send pushed Sync and Clear off an 800px
+window; a picture at four widths showed it, and a test at five now holds it.
 
 **A base fix considered for upstream, 2026-10-08** — the first one. T-009: a bound arrow lost
 the waypoints it was created with, in a function upstream wrote (`resolveArrowBindings`). It

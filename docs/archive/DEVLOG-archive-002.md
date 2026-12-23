@@ -4,6 +4,23 @@
 
 Rotated DEVLOG entries — moved here from `docs/DEVLOG.md` once it held more than 3, **verbatim** per cpc ADR-023 rule 13b and cpc ADR-053. Newest entry on top. Append-only; never edited.
 
+## 2026-12-22 (b) — a captured screen reads and renders cleanly
+- **Why:** UI-Wizard now writes wireframes from running pages (`wireframe:capture`, its plan's step 1).
+  Real screens crashed the PNG render and gave false lint errors that hand-drawn ones rarely did.
+- **What:** (1) a shape far outside its frame ended the render process: the frame clips it, and resvg
+  aborts on so large a clipped layer. `src/core/render/off-frame.ts` leaves out, for the picture
+  only, what lies more than the frame's own size away. (2) `line`s inside a declared `icon` are its
+  strokes (`src/core/wireframe.ts`). (3) A control centred beside two stacked lines reads after both
+  (`besideAPair`, `src/core/reader-rules.ts`). (4) `row-split` skips such controls and a chart's
+  parts, and a text, heading or icon is no longer the container in `containment-near-miss`.
+- **Checked:** 63 drawings from this repo and four others, before and after: `row-split` 36 → 6, near-miss 6 → 5,
+  `sibling-overlap` 98 → 99. The reading order changed only in rows with a control beside a title and
+  its description, now title, description, control. Type checks, corpus, 37 browser tests and six of
+  the seven check scripts pass; `check-local-bind` failed once run beside seven others ("second
+  canvas server stayed running") and passed three times out of three alone.
+- **Rejected:** `besideAPair` with no height limit: it moved a large text card and hid real staggered lists.
+- **Opens:** (1) is a candidate for upstream, whose render path is the same file; not tried there.
+
 ## 2026-12-22 — wireframes drawn as the product, not as a sketch
 - **Why:** the owner asked for better wireframe fidelity. Six drawings from five projects had the
   right geometry under Excalidraw's defaults: 32px corners on every wide box, a double hand-drawn

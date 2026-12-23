@@ -55,6 +55,23 @@
         .canvas-controls {
             display: flex;
             align-items: center;
+            position: relative;
+        }
+
+        /* Beside the toolbar, Send would push it off a narrow window: hang it underneath */
+        @media (max-width: 1199px) {
+            .send-round {
+                position: absolute;
+                top: calc(100% + 8px);
+                right: 0;
+                margin-right: 0;
+            }
+        }
+
+        /* Excalidraw's phone layout runs the toolbar itself past the edge, and keeps its own
+           buttons down the right side: place Send by the window instead */
+        @media (max-width: 729px) {
+            .send-round { position: fixed; top: 64px; right: 48px; }
         }
 
         .btn-secondary {

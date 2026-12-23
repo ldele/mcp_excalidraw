@@ -9,6 +9,7 @@ is off; docs_check rule 17 fails while any archived entry is missing here.
 
 ## DEVLOG-archive-002.md
 
+- **2026-12-22** (b) — a captured screen reads and renders cleanly
 - **2026-12-22** — wireframes drawn as the product, not as a sketch
 - **2026-12-15** — no console window from the canvas server or a screenshot on Windows
 - **2026-11-27** — a recipe for menus and dialogs

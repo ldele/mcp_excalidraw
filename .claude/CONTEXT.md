@@ -10,23 +10,23 @@ interface*, and share with a human who marks it up. The differentiator over upst
 wireframe layer: a drawing is finished when `wireframe` reads it back as what you meant, not when
 the screenshot looks right.
 **Current phase (2026-12-23):** the fork stands on its own (renamed, private, `FORK.md`) and has
-taken three upstream merges: 2026-08-07; 2026-10-07, upstream 2.1.2 (SPEC-002); 2026-11-16,
+taken four upstream merges: 2026-08-07; 2026-10-07, upstream 2.1.2 (SPEC-002); 2026-11-16,
 upstream 2.2.0 at `81720ac` (SPEC-004), on `main` as `c800fa8`. That merge brought upstream's opt-in
 store: ours stays the default, and `EXCALIDRAW_DATA_DIR` switches to upstream's for a process.
-Upstream is at `891b02d`, three commits we lack: our own waypoint fix (#153), a cap on Obsidian
-decompression (#159) and a compact toolbar in place of the header (#156). The owner decided on
-2026-12-23 to merge them as the next change.
+The fourth, on 2026-12-23 (`d4ad75b`), took three commits up to `891b02d`: our own waypoint fix
+(#153), a cap on Obsidian decompression (#159), and a compact toolbar in place of the header (#156),
+with our "Send to Claude" button beside it.
 
 Built, each with its ADR: screens as named frames (ADR-003); a mark's intent is its colour (ADR-004);
 an approval box per screen, or a green ring round it (ADR-005, ADR-006); markup held until the
-person sends it, by the legend's box or the header's button (ADR-007, SPEC-009); the geometry lint
+person sends it, by the legend's box or the page's button (ADR-007, SPEC-009); the geometry lint
 (ADR-002, SPEC-008); a role brings the product's look (ADR-008). `progress`, `dialog` and `menu` are
 declared roles, never inferred (T-003, T-034). The ledger holds one open ticket, T-035 (a Send box and
 button that did not register, not reproduced); the rest of T-032 to T-037 were fixed on 2026-12-23.
 
 PR 1, the human markup round, ran on 2026-11-17 and 2026-11-20: three marks by a person, all loops
 round whole screens. Marks on single components are still unmeasured (KI-3).
-**Next:** the upstream merge; then a round with marks on single components, sent with the button.
+**Next:** a round with marks on single components, sent with the button.
 CI on this fork runs only by `workflow_dispatch`; a push makes no run (KI-8). The last run passed on
 `396892d` (2026-12-22).
 

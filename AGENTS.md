@@ -15,14 +15,14 @@ component roles, reading order, navigation flows — plus a review loop where a 
 up and the agent reads the markup attributed to the component it refers to. What the fork adds and
 why it must not be `npx`'d: **[FORK.md](FORK.md)**.
 
-**State (2026-12-23):** three upstream merges taken, the last 2.2.0 (2026-11-16, SPEC-004).
-Upstream is three commits ahead (`891b02d`); merging them is the next change, and #156 replaces the
-header our "Send to Claude" button sits in (`FORK.md`). ADR-001 to ADR-008 are accepted and built:
+**State (2026-12-23):** four upstream merges taken, the last on 2026-12-23, up to `891b02d`
+(2.2.0 and three commits); its compact toolbar replaced the page header, and our "Send to Claude"
+button sits beside it (`FORK.md`). ADR-001 to ADR-008 are accepted and built:
 frames as screens, markup by colour, approval and Send boxes, the geometry lint, the product look.
 One ticket is open in `docs/TICKETS.md`: T-035, a Send box that did not register, not reproduced.
 The other five of T-032 to T-037 were fixed on 2026-12-23, `dialog` and `menu` roles among them. The markup round has run twice with a person (three marks, all round whole
 screens); attribution on single components is **still unmeasured** (ROADMAP PR 1, KI-3).
-**Next:** the upstream merge, then a round with marks on single components. Detail:
+**Next:** a round with marks on single components. Detail:
 `.claude/CONTEXT.md`.
 **Stack:** Node ≥ 20 · TypeScript ESM → `dist/` · React 18 + Vite frontend on `@excalidraw/excalidraw`.
 Full stack + constraints: `.claude/CONTEXT.md`.

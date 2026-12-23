@@ -10,6 +10,19 @@ Older entries: [`docs/archive/DEVLOG-archive-001.md`](archive/DEVLOG-archive-001
 began on 2026-10-08; the archive holds everything older than the entries kept here (three since
 2026-11-16).
 
+## 2026-12-23 (c) — upstream merged to `891b02d`; Send sits beside its compact toolbar
+- **Why:** the owner's decision of the same day: three commits behind, one of them our own #153.
+- **What:** seven conflicts. `server.ts`, the state check, `ci.yml`, `package.json` and the README keep
+  our side and gain upstream's Obsidian check (#159). The page takes upstream's toolbar (#156) as
+  written, and our button is a file of its own, `frontend/src/SendButton.tsx`. Below 1200px it hangs
+  under the toolbar: beside it, it pushed Sync and Clear off an 800px window.
+- **Broken in between:** the merge was committed and pushed (`d4ad75b`) before `SendButton.tsx` was
+  tracked, so that commit does not build; the next one adds the file.
+- **Upstream's open PRs, read against ours:** #157 refuses a stale tab's sync but then drops the
+  stroke that tab had not saved, and brings a second revision counter (KI-7). #155 converts Mermaid
+  without a tab, conflicts in twelve files, and half-fixes the label alignment we have (T-004).
+- **Opens:** on a phone's width upstream's toolbar itself runs past the edge; ours to live with.
+
 ## 2026-12-23 (b) — `dialog` and `menu` roles, with their place over the screen (T-034)
 - **Why:** a dialog drawn over its screen read `card?`, took in whatever lay under it, and the reading
   never said where it was. The owner chose both roles, declared only, as `progress` was (T-003).
@@ -39,20 +52,3 @@ began on 2026-10-08; the archive holds everything older than the entries kept he
   does not have).
 - **Upstream:** `891b02d`, three commits ahead. Merge deferred to the next change (the owner, today):
   #156 replaces the header our Send button is in. `server.ts` was edited with that known (rule 2).
-
-## 2026-12-22 (b) — a captured screen reads and renders cleanly
-- **Why:** UI-Wizard now writes wireframes from running pages (`wireframe:capture`, its plan's step 1).
-  Real screens crashed the PNG render and gave false lint errors that hand-drawn ones rarely did.
-- **What:** (1) a shape far outside its frame ended the render process: the frame clips it, and resvg
-  aborts on so large a clipped layer. `src/core/render/off-frame.ts` leaves out, for the picture
-  only, what lies more than the frame's own size away. (2) `line`s inside a declared `icon` are its
-  strokes (`src/core/wireframe.ts`). (3) A control centred beside two stacked lines reads after both
-  (`besideAPair`, `src/core/reader-rules.ts`). (4) `row-split` skips such controls and a chart's
-  parts, and a text, heading or icon is no longer the container in `containment-near-miss`.
-- **Checked:** 63 drawings from this repo and four others, before and after: `row-split` 36 → 6, near-miss 6 → 5,
-  `sibling-overlap` 98 → 99. The reading order changed only in rows with a control beside a title and
-  its description, now title, description, control. Type checks, corpus, 37 browser tests and six of
-  the seven check scripts pass; `check-local-bind` failed once run beside seven others ("second
-  canvas server stayed running") and passed three times out of three alone.
-- **Rejected:** `besideAPair` with no height limit: it moved a large text card and hid real staggered lists.
-- **Opens:** (1) is a candidate for upstream, whose render path is the same file; not tried there.

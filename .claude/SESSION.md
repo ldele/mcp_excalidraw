@@ -4,6 +4,15 @@
 
 Append-only. Newest entry on top. Never rewrite a past entry; correct with a new one.
 
+## 2026-12-23 (b) — Claude Code — upstream merged to `891b02d`; Send beside its toolbar; STAGED
+- **Done (DEVLOG 2026-12-23 (c)):** the three commits are merged and pushed as `d4ad75b`, which **does not
+  build**: it lacks `frontend/src/SendButton.tsx`. The staged commit adds it, with the narrow-window
+  layout, its tests and the docs. `dist/` is rebuilt from the staged tree.
+- **Checked:** 375 corpus and server tests, the eight check scripts, 44 browser tests, the page looked
+  at in four widths. **Not run:** CI (KI-8).
+- **Next:** push the fix, dispatch CI, then a round with marks on single components (KI-3).
+- **Picks up:** any session here.
+
 ## 2026-12-23 — Claude Code — six consumer reports worked; `dialog` and `menu` roles; STAGED
 - **Done (DEVLOG 2026-12-23, (b)):** T-032, T-033, T-034, T-036 and T-037 fixed and closed. T-035: the
   approval ticks are fixed; the Send box that did not register is not reproduced, and stays open.
@@ -22,14 +31,3 @@ Append-only. Newest entry on top. Never rewrite a past entry; correct with a new
 - **Checked:** the full gate. `check-local-bind` failed once under load, passed 3 of 3 alone. **Not run:** CI (KI-8).
 - **Next:** the owner on upstream's 157, still; whether to offer the crash fix upstream.
 - **Picks up:** any session here.
-
-## 2026-12-22 — Claude Code (from UI-Wizard) — the product look; upstream's five PRs read; STAGED
-- **Done (DEVLOG 2026-12-22, ADR-008 accepted):** a role brings its look at creation; `look` for older
-  drawings; symbols no longer change a label's font in a PNG; shapes in a declared chart are its
-  parts; an export keeps square corners. `dist/` is rebuilt, so every project on the linked binary has it.
-- **Upstream:** 155 to 159 are open, none merged here. 157 (stale sync refused) bears on KI-7 and
-  drops unsaved strokes as it stands: the owner's decision, then an ADR. `upstream/main` is one
-  commit ahead (`4104b33`, our T-009 as #153): merging it conflicts in `check-state-integrity.mjs` only.
-- **Checked:** 324 corpus tests, the seven check scripts, 37 browser tests. **Not run:** CI (KI-8). KI-10 moved to the archive.
-- **Next:** the owner on 157.
-- **Picks up:** any session here, after that.

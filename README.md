@@ -30,9 +30,10 @@ CDN, and the optional `share` upload to excalidraw.com or a self-hosted instance
 
 ## How it differs from upstream
 
-Compared with upstream **2.2.0**, merged into this fork on 2026-11-16:
+Compared with upstream at `891b02d` (**2.2.0** and three later commits), merged into this fork on
+2026-12-23:
 
-| | Upstream 2.2.0 | This fork |
+| | Upstream | This fork |
 |---|---|---|
 | **Install** | `npx mcp-excalidraw-server` from npm, or a Docker image | Not published: `npm link` from this repository gives `excalidraw-canvas`; no Docker image |
 | **Reading the canvas** | `describe`: a list of shapes | Also `wireframe`: screens, component roles, reading order, flows between screens, a person's annotations. A named frame is a screen. `wireframe --lint` checks the drawing against the conventions and names the cause of a misreading |
@@ -47,7 +48,7 @@ Compared with upstream **2.2.0**, merged into this fork on 2026-11-16:
 | **Deleting a labelled shape** | Its label stays drawn | The label goes with it |
 | **A shape's label** | A `fontSize` or `fontFamily` given with it stays on the shape, and the label is drawn in the default font; `textAlign` and `verticalAlign` are stored but the label is always drawn centred | The label takes the font it was given, and is drawn where its alignment says |
 | **A wireframe's look** | Excalidraw's defaults: a hand-drawn double line, corners up to 32px | A shape created with a `role` gets a clean 1px line and that role's corner, unless its author says otherwise; `look` gives an older drawing the same. In a PNG, a symbol the font lacks no longer changes the font of its whole label |
-| **Arrows** | A bound arrow drops its waypoints when created (fixed upstream after 2.2.0, by our #153); a routed arrow's ends are aimed at the shapes' centres, so an elbow ends in a diagonal; an elbowed arrow exports unbindable (`fixedPoint: null`); an arrow to a frame comes back unbound from a tab | All four keep what the agent gave them |
+| **Arrows** | A routed arrow's ends are aimed at the shapes' centres, so an elbow ends in a diagonal; an elbowed arrow exports unbindable (`fixedPoint: null`); an arrow to a frame comes back unbound from a tab | All three keep what the agent gave them |
 | **An empty text element** | Stops a render, and a tab from loading the drawing at all | Draws nothing and is kept |
 | **The agent skill** | Drawing and diagram guidance | Adds the wireframe conventions (`skills/excalidraw-skill/references/wireframe-conventions.md`) and the review loop |
 

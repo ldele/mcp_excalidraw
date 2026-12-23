@@ -4,6 +4,17 @@
 
 Rotated baton entries — older than the newest 10 kept in `.claude/SESSION.md`, moved here **verbatim** per ADR-018 D1. Newest entry on top. Append-only; never edited.
 
+## 2026-12-22 — Claude Code (from UI-Wizard) — the product look; upstream's five PRs read; STAGED
+- **Done (DEVLOG 2026-12-22, ADR-008 accepted):** a role brings its look at creation; `look` for older
+  drawings; symbols no longer change a label's font in a PNG; shapes in a declared chart are its
+  parts; an export keeps square corners. `dist/` is rebuilt, so every project on the linked binary has it.
+- **Upstream:** 155 to 159 are open, none merged here. 157 (stale sync refused) bears on KI-7 and
+  drops unsaved strokes as it stands: the owner's decision, then an ADR. `upstream/main` is one
+  commit ahead (`4104b33`, our T-009 as #153): merging it conflicts in `check-state-integrity.mjs` only.
+- **Checked:** 324 corpus tests, the seven check scripts, 37 browser tests. **Not run:** CI (KI-8). KI-10 moved to the archive.
+- **Next:** the owner on 157.
+- **Picks up:** any session here, after that.
+
 ## 2026-11-23 (b) — Claude Code — T-009 sent upstream as #153; session closed; FORK.md STAGED
 - **Done:** (a)'s close-out is committed and pushed as `6cbd167`. T-009 was rebased onto upstream
   2.2.0 and the owner opened yctimlin/mcp_excalidraw#153 (open, no comments yet). T-014 was ported

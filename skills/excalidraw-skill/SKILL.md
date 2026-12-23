@@ -399,8 +399,8 @@ it is far cheaper and more precise than asking them to describe edits in prose.
    > "The sign-in wireframe is on the canvas at http://127.0.0.1:3000, with a 'How to
    > mark up' key beside it. Circle, scribble on, or write next to anything: red to
    > change it, orange to remove it, blue for a question, green when it is fine. Tick a
-   > screen's Approved box when it is done, and click 'Send to Claude' at the top of
-   > the page (or tick the box in the key) when the whole round is done. I won't look
+   > screen's Approved box when it is done, and click 'Send to Claude' at the top right
+   > of the page (or tick the box in the key) when the whole round is done. I won't look
    > until you do."
 3. **Wait for the send** with `watch --until-sent` (`wait_for_changes` with
    `untilSent: true`), and do nothing else meanwhile (ADR-007): do not read the
@@ -439,7 +439,7 @@ close the extras, then confirm with `/health` that `websocket_clients` is 1.
 Be careful not to cause it yourself: asking the user to "open the canvas" a second
 time after a server restart is how it usually happens. The tab they have reconnects
 by itself and gives a restarted server back whatever it lacks (T-023) — say *wait
-for "Connected" in the tab you already have*.
+for the dot at the top right of the tab you already have to turn green*.
 
 ### Reading the report
 
