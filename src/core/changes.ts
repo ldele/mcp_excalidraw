@@ -213,6 +213,9 @@ export function grewToFitLabel(
   return grew;
 }
 
+// The size the editor gives text with none; the export and boxOf use the same.
+const DEFAULT_FONT_SIZE = 20;
+
 // Style properties the editor fills in when the author left them unset, and
 // the value it fills them with. An unset property *renders as* this value, so
 // a designer cannot perceive the difference — and the first sync after someone
@@ -231,7 +234,8 @@ export function grewToFitLabel(
 // with no stroke colour and text drawn with no font both came back from the
 // first sync as edits by human. Keep `fontFamily` equal to DEFAULT_FONT_FAMILY
 // in types.ts — export writes that value for an unset font, so the file, the
-// canvas and this table agree on what "unset" looks like.
+// canvas and this table agree on what "unset" looks like. `fontSize` followed on 2026-12-23
+// (T-032): text drawn with no size came back as 20 and read as a person's markup.
 const EDITOR_DEFAULTS: Record<string, unknown> = {
   fillStyle: 'solid',
   strokeStyle: 'solid',
@@ -241,7 +245,8 @@ const EDITOR_DEFAULTS: Record<string, unknown> = {
   textAlign: 'left',
   backgroundColor: 'transparent',
   strokeColor: DEFAULT_STROKE_COLOR,
-  fontFamily: DEFAULT_FONT_FAMILY
+  fontFamily: DEFAULT_FONT_FAMILY,
+  fontSize: DEFAULT_FONT_SIZE
 };
 
 // Equality for one canonical field. Unset on one side and the editor's own

@@ -46,7 +46,7 @@ agent's own edits are never held. Every scene with no Send box reads exactly as 
 | # | Question | Status | Resolution + reason | Reopens if |
 |---|----------|--------|--------------------|------------|
 | 1 | How is the box told apart? | resolved | **An id rule:** exactly `legend-send`. It is a legend member, so the reading already leaves it and anything drawn inside it out (ADR-004), and one box per canvas is all a round needs. | two reviews share one canvas |
-| 2 | What sends? | resolved | **A person's mark whose centre lies inside the box, or a person's fill of it,** in any colour, as the approval box (ADR-005). | — |
+| 2 | What sends? | resolved | **A person's mark whose centre lies inside the box, or a person's fill of it,** in any colour, as the approval box (ADR-005). **Since 2026-12-23 (T-035)** also a stroke that starts in it and runs out, by the approval box's rule. | — |
 | 3 | Where does a round start? | resolved | **At the agent's latest write to the box:** its `rev` while the agent last touched it; else the log's latest agent record for it; else 0. Drawing the legend starts round 1; the reset after a read starts the next. | — |
 | 4 | What is held? | resolved | **A person's edits with a rev after the boundary:** the tick's rev once sent, the round start until then. The ticks themselves are not counted. | — |
 | 5 | How does `changes` hold them? | resolved | **Exactly:** the held records are left out of the report, and one line counts them. | — |

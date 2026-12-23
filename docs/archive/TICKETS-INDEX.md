@@ -1,4 +1,4 @@
-<!-- status: archived · updated: 2026-11-21 · class: living -->
+<!-- status: archived · updated: 2026-12-23 · class: living -->
 
 # TICKETS archive index
 
@@ -8,6 +8,11 @@ and `cpc-rotate --file tickets`; `cpc-ticket list --all` adds the release that n
 
 | Ticket | Status | Closed | Title | Archive |
 |---|---|---|---|---|
+| T-037 | fixed | 2026-12-23 | The node renderer fails on an empty text element: Scene restore lost element | [TICKETS-archive-001.md](TICKETS-archive-001.md) |
+| T-036 | fixed | 2026-12-23 | An arrow bound to two boxes is re-aimed at their centres, so a routed elbow arrow gets a diagonal last segment | [TICKETS-archive-001.md](TICKETS-archive-001.md) |
+| T-034 | fixed | 2026-12-23 | No dialog or menu role: a dialog drawn over its screen reads card?, and its place over the screen is not in the reading | [TICKETS-archive-001.md](TICKETS-archive-001.md) |
+| T-033 | fixed | 2026-12-23 | export writes a CLI-made shape's inline label as <id>-label, an element the live canvas cannot get or update | [TICKETS-archive-001.md](TICKETS-archive-001.md) |
+| T-032 | fixed | 2026-12-23 | A tab's sync re-marks an agent's screen frame as drawn by a person, and the reader drops it as markup | [TICKETS-archive-001.md](TICKETS-archive-001.md) |
 | T-031 | fixed | 2026-11-21 | An agent's line whose first point is not the origin reads as a person's move | [TICKETS-archive-001.md](TICKETS-archive-001.md) |
 | T-030 | fixed | 2026-11-20 | An agent edit during a person's stroke drops the stroke | [TICKETS-archive-001.md](TICKETS-archive-001.md) |
 | T-029 | fixed | 2026-11-20 | Each agent edit rebuilds and re-measures the whole scene in the tab | [TICKETS-archive-001.md](TICKETS-archive-001.md) |

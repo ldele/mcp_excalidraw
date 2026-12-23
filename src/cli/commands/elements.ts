@@ -10,6 +10,7 @@ import {
   searchElements,
   getCanvasSelection
 } from '../../core/canvas-client.js';
+import { notFoundMessage } from '../../core/label-ids.js';
 import { ensureCanvasRunning } from '../../core/spawn.js';
 import { ServerElement } from '../../types.js';
 
@@ -34,6 +35,35 @@ function normalizePatchUpdate(update: any): { id: string; updates: Record<string
   return { id, updates: set };
 }
 
+// The first id a patch deletes or updates that will not be there when its turn comes, as an error
+// message, or undefined. Deletes run first and take a shape's bound label along (T-025).
+function missingFromPatch(
+  elements: ServerElement[],
+  deletes: string[],
+  creates: ServerElement[],
+  updates: { id: string }[]
+): string | undefined {
+  const present = new Set(elements.map(el => el.id));
+  const unknown = deletes.find(id => !present.has(id));
+  if (unknown !== undefined) return notFoundMessage(unknown, elements);
+
+  const deleted = new Set(deletes);
+  const left = elements.filter(el => !deleted.has(el.id) && !(el.containerId && deleted.has(el.containerId)));
+  const after = new Set([...left, ...creates].map(el => el.id));
+  const gone = updates.find(({ id }) => !after.has(id));
+  return gone && notFoundMessage(gone.id, [...left, ...creates]);
+}
+
+// `getElementStrict`, whose error names the shape to use when the id is an exported label's.
+async function getNamedElement(id: string): Promise<ServerElement> {
+  try {
+    return await getElementStrict(id);
+  } catch (error) {
+    const message = notFoundMessage(id, await getElements());
+    throw message.includes('It is the label of') ? new Error(message) : error;
+  }
+}
+
 export async function apply(argv: string[]): Promise<void> {
   const { positionals } = parseArgs(argv, {});
   const input = await readJsonInput(positionals[0], 'patch');
@@ -45,26 +75,31 @@ export async function apply(argv: string[]): Promise<void> {
     throw new CliUsageError('Patch has no create/update/delete operations');
   }
 
+  // Read whole before anything is sent: a bad entry or an unknown id stops the patch with the
+  // canvas as it was, where it used to stop halfway through (T-033).
+  const updates = (patch.update ?? []).map(normalizePatchUpdate);
+  const prepared = (patch.create ?? []).map(el => prepareElement(el));
+
   await ensureCanvasRunning();
+  if (updates.length > 0 || patch.delete?.length) {
+    const missing = missingFromPatch(await getElements(), patch.delete ?? [], prepared, updates);
+    if (missing) throw new Error(`${missing}\nNothing was applied.`);
+  }
 
   // Delete first (T-022): a patch that deletes ids and re-creates them is a replace, and running
   // create first made the delete remove the new elements, silently.
   const deleted = await deleteAll(patch.delete || []);
 
   let created: ServerElement[] = [];
-  if (patch.create?.length) {
-    created = await batchCreateElementsStrict(patch.create.map(el => prepareElement(el)));
+  if (prepared.length > 0) {
+    created = await batchCreateElementsStrict(prepared);
   }
 
   const updated: ServerElement[] = [];
-  if (patch.update?.length) {
+  if (updates.length > 0) {
     const byId = new Map((await getElements()).map(element => [element.id, element]));
-    for (const update of patch.update) {
-      const { id, updates } = normalizePatchUpdate(update);
-      const existing = byId.get(id);
-      if (!existing) throw new Error(`Element ${id} not found`);
-
-      const element = await updateElementStrict(prepareElementUpdate(id, updates, existing));
+    for (const { id, updates: set } of updates) {
+      const element = await updateElementStrict(prepareElementUpdate(id, set, byId.get(id)));
       byId.set(id, element);
       updated.push(element);
     }
@@ -120,7 +155,7 @@ export async function update(argv: string[]): Promise<void> {
   await ensureCanvasRunning();
   // Fetch the real element so text→label conversion skips text elements and
   // a restyle keeps the label it already has
-  const existing = await getElementStrict(id);
+  const existing = await getNamedElement(id);
   const element = await updateElementStrict(prepareElementUpdate(id, updates, existing));
   printJson({ success: true, element });
 }
@@ -153,7 +188,7 @@ export async function get(argv: string[]): Promise<void> {
   if (!id) throw new CliUsageError('Usage: get <id>');
 
   await ensureCanvasRunning();
-  printJson(await getElementStrict(id));
+  printJson(await getNamedElement(id));
 }
 
 export async function selection(_argv: string[]): Promise<void> {

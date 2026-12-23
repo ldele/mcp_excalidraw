@@ -110,18 +110,20 @@ Measured against `src/` on 2026-07-31.
   `.claude/CONTEXT.md` because it changes the drawing conventions.
 - **`groupIds`** (25 refs). Used for grouping, never for reading. A group is a strong signal that
   several shapes are *one component*; the reader flattens them today.
-- **Z-order.** Never consulted, and it is the natural signal for modals: a card above a dimmed
-  rectangle covering a screen is a dialog, and nothing else looks like that.
+- **Z-order.** Consulted for one thing since 2026-12-23: what a declared, filled `dialog` or `menu`
+  covers was drawn before it and is not inside it (T-034). Not used to infer a dialog: a card above
+  a dimmed rectangle covering a screen is one, and nothing else looks like that.
 - **`customData`** (1 ref). Excalidraw's sanctioned slot for app-specific metadata. Our declared
   `role` rides elsewhere; `customData` is the durable home and would survive a round trip through
   the official editor.
 - **Image and embeddable elements** (zero refs). A wireframe with a real screenshot pasted into it
   is a common redline workflow we cannot read at all.
 
-Roles the vocabulary lacks: `tab-bar`, `modal`, `toolbar`, `breadcrumb`, `badge`, `tooltip`,
+Roles the vocabulary lacks: `tab-bar`, `toolbar`, `breadcrumb`, `badge`, `tooltip`,
 `slider`, `toggle`, `stepper`, `fieldset`, `nav`. Add on evidence — a role earns its place when a
 real drawing needed it, not from a list like this one. `progress` was the first to earn it
-(T-003, 2026-11-20): declared only, its fill folded into it.
+(T-003, 2026-11-20): declared only, its fill folded into it. `dialog` and `menu` followed (T-034,
+2026-12-23), declared only as well.
 
 Its own PR when it comes: **diffing two wireframes** (`wireframe --against v1.excalidraw`) to answer
 "what changed in this design", which is what a reviewer actually asks.

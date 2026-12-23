@@ -27,7 +27,11 @@ process.env.EXPRESS_SERVER_URL = baseUrl;
 process.env.EXCALIDRAW_NO_AUTOSTART = '1';
 
 const json = value => ({ headers: { 'content-type': 'application/json' }, body: JSON.stringify(value) });
-const api = async (path, init) => (await fetch(`${baseUrl}${path}`, init)).json();
+// One connection per request: a CLI call blocks this process, and on a loaded machine for longer than
+// the server keeps an idle connection (5 s), so the next request was sent down a closed one.
+const api = async (path, init = {}) => (await fetch(`${baseUrl}${path}`, {
+  ...init, headers: { ...init.headers, connection: 'close' }
+})).json();
 
 let server;
 
@@ -693,6 +697,70 @@ describe('a patch can replace what it deletes, and a delete takes the label with
     const reading = cli(['wireframe', '--json']);
     assert.ok(JSON.stringify(reading).includes('"stray"'), 'the reading lists it');
     assert.equal(cli(['wireframe', '--score']).orphans, 1, 'and the score counts it');
+  });
+});
+
+describe('a patch that names an element the canvas does not have changes nothing (T-033)', () => {
+  const box = id => ({ id, type: 'rectangle', x: 0, y: 0, width: 120, height: 40, label: { text: 'Save' } });
+  const run = (args, input) => {
+    try {
+      return { ok: true, out: execFileSync(process.execPath, [join(__dirname, '..', 'dist', 'bin.js'), ...args], { input, encoding: 'utf-8', stdio: 'pipe' }) };
+    } catch (error) {
+      return { ok: false, out: error.stderr };
+    }
+  };
+  const seed = async (...ids) => {
+    await api('/api/elements/clear', { method: 'DELETE' });
+    for (const id of ids) await api('/api/elements', { method: 'POST', ...json(box(id)) });
+  };
+  const stored = async () => (await api('/api/elements')).elements;
+
+  test('an unknown id in update or delete stops the patch before anything is sent', async () => {
+    await seed('a', 'b');
+    for (const patch of [
+      { delete: ['a'], create: [box('c')], update: [{ id: 'b', set: { x: 50 } }, { id: 'gone', set: { x: 1 } }] },
+      { delete: ['a', 'gone'], create: [box('c')] },
+      { delete: ['a'], update: [{ id: 'a', set: { x: 1 } }] }
+    ]) {
+      const { ok, out } = run(['apply', '-'], JSON.stringify(patch));
+      assert.equal(ok, false);
+      assert.match(out, /not found[\s\S]*Nothing was applied/);
+      const now = await stored();
+      assert.deepEqual(now.map(el => [el.id, el.x]), [['a', 0], ['b', 0]]);
+    }
+  });
+
+  test('a patch may update what it creates, and name a deleted shape\'s label after it', async () => {
+    await seed('a');
+    await api('/api/elements', { method: 'POST', ...json({ id: 'a-text', type: 'text', x: 0, y: 0, text: 'A', containerId: 'a' }) });
+    const { ok, out } = run(['apply', '-'], JSON.stringify({ delete: ['a', 'a-text'], create: [box('n')], update: [{ id: 'n', set: { x: 9 } }] }));
+    assert.equal(ok, true, out);
+    assert.deepEqual((await stored()).map(el => [el.id, el.x]), [['n', 9]]);
+  });
+
+  test('the id an export gives an inline label is answered with the shape to update', async () => {
+    await seed('a');
+    const update = JSON.stringify({ update: [{ id: 'a-label', set: { y: 5 } }] });
+    for (const { ok, out } of [run(['apply', '-'], update), run(['get', 'a-label']), run(['update', 'a-label', '--set', '{"y":5}'])]) {
+      assert.equal(ok, false);
+      assert.match(out, /a-label not found\. It is the label of \[a\][\s\S]*"label"/);
+    }
+    assert.doesNotMatch(run(['get', 'zz-label']).out, /label of/);
+  });
+});
+
+describe('a routed arrow keeps its square ends (T-036)', () => {
+  test('an elbow drawn off its shapes\' centres is stored with no diagonal, and follows a moved shape', async () => {
+    await api('/api/elements/clear', { method: 'DELETE' });
+    const shape = (id, x) => ({ id, type: 'rectangle', x, y: 300, width: 200, height: 80 });
+    await api('/api/elements/batch', { method: 'POST', ...json({ elements: [
+      shape('one', 100), shape('two', 460),
+      { id: 'r', type: 'arrow', x: 150, y: 300, points: [[0, 0], [0, -80], [360, -80], [360, 0]], start: { id: 'one' }, end: { id: 'two' } }
+    ] }) });
+    const path = async () => { const { element: el } = await api('/api/elements/r'); return el.points.map(([px, py]) => [el.x + px, el.y + py]); };
+    assert.deepEqual(await path(), [[150, 292], [150, 220], [510, 220], [510, 292]]);
+    await api('/api/elements/two', { method: 'PUT', ...json({ y: 340 }) });
+    assert.deepEqual(await path(), [[150, 292], [150, 220], [510, 220], [510, 332]]);
   });
 });
 

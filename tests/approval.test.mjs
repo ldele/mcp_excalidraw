@@ -90,6 +90,32 @@ test('a filled box approves its screen', () => {
   assert.deepEqual(approvalOf(readWireframe(scene)), { s01: 'open', s02: 'approved' });
 });
 
+// T-035: a hand-drawn tick starts in the box and runs out of it, so its centre is outside. The
+// numbers are the reporter's: a 120x36 box, a 102x110 stroke starting 37px in and 15px down.
+const checkMark = (id, boxX, boxY, extra = {}) => ({
+  id, type: 'freedraw', x: boxX + 37, y: boxY + 15, width: 102, height: 110, origin: 'human',
+  strokeColor: '#1e1e1e', points: [[0, 0], [20, 110], [102, 30]], ...extra
+});
+
+test('a tick that starts in the box and runs below it approves the screen', () => {
+  const box = twoScreens().find(el => el.id === 's01-approval');
+  const model = readWireframe(twoScreens([checkMark('t1', box.x, box.y)]));
+  assert.deepEqual(approvalOf(model), { s01: 'approved', s02: 'open' });
+  assert.equal(model.markup.length, 0);
+});
+
+test('a stroke that only starts in the box is no tick: a loop round the screen, an arrow, a stroke from outside', () => {
+  const box = twoScreens().find(el => el.id === 's01-approval');
+  const marks = {
+    loop: checkMark('t1', box.x, box.y, { points: [[0, 0], [-400, 0], [-400, 300], [60, 300], [0, 0]] }),
+    arrow: checkMark('t1', box.x, box.y, { type: 'arrow' }),
+    outside: checkMark('t1', box.x, box.y + 40)
+  };
+  for (const [name, mark] of Object.entries(marks)) {
+    assert.deepEqual(approvalOf(readWireframe(twoScreens([mark]))), { s01: 'open', s02: 'open' }, name);
+  }
+});
+
 test("an agent's stroke inside the box does not tick it", () => {
   const model = readWireframe(twoScreens([tick('t1', 478, 144, 'agent')]));
   assert.deepEqual(approvalOf(model), { s01: 'open', s02: 'open' });

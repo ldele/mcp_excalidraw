@@ -1,4 +1,4 @@
-<!-- status: active · updated: 2026-12-22 · class: append-only -->
+<!-- status: active · updated: 2026-12-23 · class: append-only -->
 
 # DEVLOG
 
@@ -9,6 +9,36 @@ below; never edit or summarize a past entry.
 Older entries: [`docs/archive/DEVLOG-archive-001.md`](archive/DEVLOG-archive-001.md). Rotation
 began on 2026-10-08; the archive holds everything older than the entries kept here (three since
 2026-11-16).
+
+## 2026-12-23 (b) — `dialog` and `menu` roles, with their place over the screen (T-034)
+- **Why:** a dialog drawn over its screen read `card?`, took in whatever lay under it, and the reading
+  never said where it was. The owner chose both roles, declared only, as `progress` was (T-003).
+- **What:** `src/core/overlay.ts`. A filled overlay covers what was drawn before it, so that stays the
+  screen's; what is drawn after it, inside it, is its own. It belongs to its screen, not to a card it
+  covers, or to the dialog it was opened from; it reads last, is named by its heading, and prints
+  `over [s01], centre`. The lint skips its overlaps. Skill, look table and role lists follow; the
+  recipe that drew a dialog as a frame of its own is gone. Fixture `dialog-menu`, drawn live: 21
+  components, 0 fallbacks, 0 guesses, and no record from a tab's first sync.
+- **Rejected:** inferring a dialog from a box over other boxes (a card overlapping by accident looks
+  the same); geometry alone for what is inside (three covered rows would have been the dialog's).
+- **Opens:** a dimmed layer over the whole screen still holds everything on it; the skill says not
+  to draw one.
+
+## 2026-12-23 — consumer reports: T-032, T-033, T-036 and T-037 fixed, T-035 in half
+- **Why:** six reports from other projects waited in the ticket inbox, the oldest since 2026-11-16.
+- **What:** T-037, worse than reported: one empty text kept a browser tab from loading the drawing at
+  all, not only a render; `prepareServerScene` keeps it. T-035: a stroke that starts in an approval
+  or Send box and runs out of it is a tick, if no larger than the box is long; that was the three
+  approval boxes. Its Send box is **not explained**: the stroke as reported passes the old rule too. T-036: an arrow end
+  drawn square to its shape stays square (`src/core/arrow-ends.ts`). T-033: `apply` reads the whole
+  patch first, so an unknown id changes nothing, and `<id>-label` is answered with its shape. T-032
+  was T-026's bug; its live remainder was text drawn with no `fontSize`, which came back as a person's.
+- **Checked:** the tests for each fault failed on the old code. Suite results are in the baton.
+- **Rejected:** counting any stroke that starts in a box (a loop round the screen may start there);
+  sending an update for `<id>-label` on to the shape (the report's one set a position, which a label
+  does not have).
+- **Upstream:** `891b02d`, three commits ahead. Merge deferred to the next change (the owner, today):
+  #156 replaces the header our Send button is in. `server.ts` was edited with that known (rule 2).
 
 ## 2026-12-22 (b) — a captured screen reads and renders cleanly
 - **Why:** UI-Wizard now writes wireframes from running pages (`wireframe:capture`, its plan's step 1).
@@ -26,38 +56,3 @@ began on 2026-10-08; the archive holds everything older than the entries kept he
   canvas server stayed running") and passed three times out of three alone.
 - **Rejected:** `besideAPair` with no height limit: it moved a large text card and hid real staggered lists.
 - **Opens:** (1) is a candidate for upstream, whose render path is the same file; not tried there.
-
-## 2026-12-22 — wireframes drawn as the product, not as a sketch
-- **Why:** the owner asked for better wireframe fidelity. Six drawings from five projects had the
-  right geometry under Excalidraw's defaults: 32px corners on every wide box, a double hand-drawn
-  line, centred list rows, and in a PNG three faces in one list (ADR-008).
-- **What:** `src/core/product-look.ts` holds one table of corners by role. `prepareElement` fills
-  the style keys left out of a shape with a declared role; `look` (`src/cli/commands/look.ts`)
-  gives an existing drawing the same, offline or on the canvas. `fallback-runs.ts` gives each run
-  of characters the bundled face lacks its own chunk, so resvg keeps the label's face. Unlabelled
-  shapes inside a declared `chart` are parts of it. The export keeps `roundness: null`, a square
-  corner, which it had been turning back into the default one (`src/core/expand-elements.ts`,
-  upstream's line; found by drawing a real window with this). On copies of four real drawings (1,119
-  components) the reading is identical before and after `look`. Tests: `product-look`, `fallback-runs`;
-  324 corpus, seven check scripts and 37 browser tests pass.
-- **Rejected:** guidance alone (six keys to remember per element); a render-time pass (the canvas a
-  person marks up would stay a sketch); restyling marks and the legend (markup must stand out).
-- **Opens:** ADR-008 was accepted by the owner the same day. The square-corner line is a small candidate for
-  upstream. Icons are still empty squares. Upstream's PR 157
-  bears on KI-7 (noted there).
-
-## 2026-12-15 — no console window from the canvas server or a screenshot on Windows
-- **Why:** a Scribe session on Windows reported a terminal window popping up while it drew.
-  `startCanvasIfNeeded` spawns the server `detached`, and Windows gives a detached child a console
-  window of its own, left open on the desktop; `svgToPngIsolated` spawns a worker per `screenshot`,
-  and from a parent without a console (an agent's shell) each one flashes a window.
-- **What:** both spawns pass `windowsHide: true` (`src/core/spawn.ts`, `src/core/render/png.ts`).
-  `tests/windows-hide.test.mjs` reads every `spawn`/`spawnSync`/`execFile`/`fork` call in `src/`
-  and fails on one without it; it failed with the flag taken out of `png.ts`. `npm run
-  type-check`, `npm run build` and `npm test` (302 corpus tests, then the stdio, bind, render,
-  durable, share and path checks) pass; a live `start` → `add` → `wireframe` → `screenshot` →
-  `stop` on port 3062 read 1 screen, 0 fallbacks, 0 orphans.
-- **Rejected:** `shell: false` alone or `stdio: 'ignore'` on the worker: neither decides whether
-  Windows opens a console; only `windowsHide` does.
-- **Opens:** a window cannot be seen headless, so the test reads the source; whether no window
-  appears is Lucas's to see on his desktop.

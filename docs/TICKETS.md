@@ -1,4 +1,4 @@
-<!-- status: active · updated: 2026-11-21 · class: living -->
+<!-- status: active · updated: 2026-12-23 · class: living -->
 
 # TICKETS — issues reported against mcp_excalidraw
 
@@ -31,3 +31,11 @@ created.
      - **Reproduce:** the command, or the file and line; `path:LINE at vX.Y.Z` can be traced
      - **Note:** date — what triage changed (optional; `cpc-ticket triage --id N --note` adds it)
      - **Resolution:** — (while open) | a DEVLOG date, a CHANGELOG version, KI-N, or why not -->
+
+## T-035 — A tick drawn in an approval or Send box is not read when its stroke runs below the box
+- **Status:** triaged · 2026-12-23
+- **From:** Scribe session (UI batch C) (1.3.0) · 2026-12-05
+- **Symptom:** A person ticked three approval boxes and the legend's Send box with a freehand stroke (black #1e1e1e). Each stroke starts inside its box and runs below it, so its centre falls outside or on the edge: c2-approval at (1024,1052) 120x36, stroke 5QF.. at (1061,1067) 102x110, centre y 1122; legend-send at (-344,592) 268x48, stroke at (-203,605) 104x67, centre y 638. `watch --until-sent` answered 'Not sent yet: 4 edits by a person waiting' three times, and no screen read as approved. The person meant all four as ticks. Before it, two tabs were connected (KI-7) and the header's Send button did not register; with one tab it still did not.
+- **Reproduce:** Apply markup-legend.json, draw a frame with an approval box, draw a check mark that starts inside the box and whose lower stroke runs 30 px below it, then `watch --until-sent`. Expected: approved and sent. Seen: neither. Suggestion: count a stroke whose start point, or most of its points, lie inside the box.
+- **Note:** 2026-12-23 — Half fixed, DEVLOG 2026-12-23. The three approval boxes: a tick was read by its centre only, which fell below the box; a stroke that starts in the box now counts, if no larger than the box is long. The Send box is not explained: with the reported numbers the stroke's centre (y 638.5) is inside the box (bottom 640), so the old rule read it as sent as well, and a replay on a private canvas sends. The header's button also sent on three tries after drawing (0, 0.3 and 4 s), one tab. The session's scene is no longer on disk. Needed from the reporter if it happens again: changes --json and an export, taken before anything is redrawn.
+- **Resolution:** —

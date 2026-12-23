@@ -11,6 +11,7 @@
 import { ServerElement } from '../types.js';
 import { Box, boxOf } from './box.js';
 import type { WireframeNode } from './wireframe.js';
+import { isOverlay } from './overlay.js';
 import {
   CONTAINMENT_TOLERANCE, EDGE_TOLERANCE, BAR_MAX_HEIGHT_RATIO, BAR_MIN_WIDTH_RATIO,
   SIDEBAR_MAX_WIDTH_RATIO, SIDEBAR_MIN_HEIGHT_RATIO, HEADING_MIN_FONT_SIZE, TICKBOX_MAX_SIZE,
@@ -87,6 +88,8 @@ function lintSiblings(siblings: WireframeNode[], out: LintFinding[], parent?: Wi
     for (let j = i + 1; j < siblings.length; j++) {
       const first = siblings[i]!;
       const later = siblings[j]!;
+      // A dialog or an open menu lies over its screen on purpose (T-034).
+      if (isOverlay(first.element) || isOverlay(later.element)) continue;
       const o = overlap(first.box, later.box);
 
       if (o.w > 0 && o.h > 0) {

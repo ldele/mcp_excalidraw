@@ -1,4 +1,4 @@
-<!-- status: active · updated: 2026-11-21 · class: living -->
+<!-- status: active · updated: 2026-12-23 · class: living -->
 
 # CONTEXT — mcp_excalidraw
 
@@ -9,49 +9,26 @@ server on `http://127.0.0.1:3000`. Package manager: npm.
 interface*, and share with a human who marks it up. The differentiator over upstream is the
 wireframe layer: a drawing is finished when `wireframe` reads it back as what you meant, not when
 the screenshot looks right.
-**Current phase (2026-11-17):** the fork stands on its own (renamed, private, `FORK.md`) and has
-taken three upstream merges (2026-08-07, clean; 2026-10-07, upstream 2.1.2, SPEC-002; 2026-11-16,
-upstream 2.2.0 at `81720ac`, fourteen conflicts, SPEC-004). The 2.2.0 merge is on `main` as
-`c800fa8`, pushed, with CI green (run 43914224879). It brought upstream's opt-in store: ours
-stays the default, and `EXCALIDRAW_DATA_DIR` switches to upstream's for a process (`FORK.md` § Upstream 2.2.0). Since the
-2.1.2 merge the fork fixed what that merge left
-(T-012 to T-014), the tab's echo edits (T-007, T-010), kept waypoints (T-009), refused other
-origins (T-015) and kept the scene across a restart (T-023). PR 1, the human markup round, ran on
-2026-08-07 and **still has not taken the attribution measurement it exists for** (KI-3). On
-2026-11-16 the five top-ranked tickets were fixed: T-022 and T-025 (silent loss in `apply` and
-delete), T-026 (a tab's first sync marking agent shapes human), T-001 (unsized text dropped from
-the reading with no tab) and T-024 (elbowed arrows unbound by an export). The same day the owner
-decided T-027 and T-028, which stand between the project and PR 1. ADR-003: screens become named
-frames. ADR-004: a mark's intent is its colour. ADR-005: each screen gets an approval box.
-ADR-003 is on `main` as `6414461`, pushed (SPEC-005, T-028): a top-level frame is a screen named
-by its name, and the page now keeps an agent's arrow bound to a frame. CI run 43952866891 was
-dispatched on it. ADR-004 is on `main` as `1a5f530` (SPEC-006): a person's mark in red, orange,
-blue or green reads as change, remove, question or fine, and a legend frame the skill ships is
-left out of the reading. ADR-005 is on `main` as `a420ce5` (SPEC-007): each screen's "Approved"
-box, ticked by a person, reads as the screen approved. Both pushed 2026-11-17; no CI run
-dispatched on them. PR 4, the geometry lint (ADR-002, SPEC-008), is on `main` as `5c5daf6`,
-pushed: `wireframe --lint`, and a Drawing quality block in the reading.
-PR 1's round 1 ran the same day: the owner drew one mark, a miss (KI-10); the lint
-misfires 14 times on that real scene, which reads right.
-The misfires were fixed the same day (`2b97ebe`, pushed): that scene now gives no error. KI-10
-was fixed after it, with ADR-006 (a green ring round a whole screen approves it), as `31d1f6e`,
-pushed. PR 1's round 2 was not run: the scene was already approved, so it gave nothing genuine to
-mark (DEVLOG 2026-11-17 (g)).
-T-006 and T-021 (rank 4, reading order beside a column) were fixed the same day (`49cc155`,
-pushed); T-017 (rank 5, `npm run dev` under the origin guard) after them (`9c7a6f6`, pushed);
-T-018 and T-019 (rank 6, test infrastructure) after that (`e8c6017`, pushed); T-004 and T-008
-(rank 7) after that (`5c57155`, pushed); T-005 (rank 8) last (`1e7f468`, pushed). ADR-007
-(the agent reads a round when the person sends it) proposed the same day.
-T-029 and T-030 (agent edits lagged the tab and dropped a stroke) fixed 2026-11-20 (`ee05783`).
-ADR-007 accepted 2026-11-20: a Send box, unsent markup held back, the skill's loop around the send.
-T-002 (count only an inferred shape) and T-003 (a declared `progress` role) decided the same day.
-ADR-007 built the same day (SPEC-009): the legend's Send box, unsent markup held, `watch --until-sent`.
-T-002 and T-003 fixed the same day.
-PR 1's round 2 ran the same day on a nonsense wireframe, sent with the Send box: two marks, both hits.
-The header's "Send to Claude" button (ADR-007 option 3) built the same day. T-031 (an agent's line
-or arrow read as a person's move once a tab re-based it) fixed 2026-11-21; no ticket is open.
-**Next:** a round with marks on single components (KI-3), sent with the button. Each ticket's decision is in its 2026-11-20 note in
-`docs/TICKETS.md`. CI on this fork runs only by `workflow_dispatch`; a push makes no run (KI-8).
+**Current phase (2026-12-23):** the fork stands on its own (renamed, private, `FORK.md`) and has
+taken three upstream merges: 2026-08-07; 2026-10-07, upstream 2.1.2 (SPEC-002); 2026-11-16,
+upstream 2.2.0 at `81720ac` (SPEC-004), on `main` as `c800fa8`. That merge brought upstream's opt-in
+store: ours stays the default, and `EXCALIDRAW_DATA_DIR` switches to upstream's for a process.
+Upstream is at `891b02d`, three commits we lack: our own waypoint fix (#153), a cap on Obsidian
+decompression (#159) and a compact toolbar in place of the header (#156). The owner decided on
+2026-12-23 to merge them as the next change.
+
+Built, each with its ADR: screens as named frames (ADR-003); a mark's intent is its colour (ADR-004);
+an approval box per screen, or a green ring round it (ADR-005, ADR-006); markup held until the
+person sends it, by the legend's box or the header's button (ADR-007, SPEC-009); the geometry lint
+(ADR-002, SPEC-008); a role brings the product's look (ADR-008). `progress`, `dialog` and `menu` are
+declared roles, never inferred (T-003, T-034). The ledger holds one open ticket, T-035 (a Send box and
+button that did not register, not reproduced); the rest of T-032 to T-037 were fixed on 2026-12-23.
+
+PR 1, the human markup round, ran on 2026-11-17 and 2026-11-20: three marks by a person, all loops
+round whole screens. Marks on single components are still unmeasured (KI-3).
+**Next:** the upstream merge; then a round with marks on single components, sent with the button.
+CI on this fork runs only by `workflow_dispatch`; a push makes no run (KI-8). The last run passed on
+`396892d` (2026-12-22).
 
 ## Locked settings
 <!-- change only via an experiment/ADR; list the setting + its locked value + where enforced -->
@@ -104,9 +81,9 @@ or arrow read as a person's move once a tab re-based it) fixed 2026-11-21; no ti
   lookup-able.
 
 ## Open questions
-- Whether markup attribution holds up with a human in it. The loop itself has now been exercised
-  (2026-08-07) and the browser-boundary defect it exposed is fixed — but no person has yet drawn an
-  annotation through the working loop, so every attribution number we have is still agent-drawn.
+- Whether markup attribution holds up on single components. A person's three marks so far were all
+  round whole screens; two of three bound where they meant, and the miss was fixed (KI-10). The
+  numbers for marks on one component are still agent-drawn (KI-3).
 - Whether `customData` should now carry the declared `role`. Upstream's `.passthrough()` landed in
   the 2026-08-07 merge, so unknown props survive the schema and the mechanism finally exists — this
   is what KI-5 and Phase 3 were blocked on. Still a decision (an ADR), not a given.

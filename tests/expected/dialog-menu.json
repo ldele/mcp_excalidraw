@@ -1,0 +1,22 @@
+{
+  "fixture": "dialog-menu.excalidraw",
+  "what": "One frame screen, S01 — Book: a header with two menu buttons, a title, five chapter rows and a Book format button; over them, drawn last, an open File menu and a Book format dialog that covers most of three rows. An elbow arrow runs from the button to the dialog. One text element is empty.",
+  "why": "T-034: a declared `dialog` or `menu` holds what was drawn on it, reads after the rest of the screen with its place on it, and leaves what it covers to the screen. T-037: an empty text is no component and stops nothing. T-036: the arrow's ends are square to the shapes they meet.",
+  "score": {
+    "screens": 1,
+    "components": 21,
+    "fallbacks": 0,
+    "inferred": 0,
+    "unnamedScreens": 0,
+    "orphans": 0
+  },
+  "screens": [
+    { "id": "s01", "label": "S01 — Book" }
+  ],
+  "navigation": [],
+  "readingOrder": ["hdr", "title", "row-1", "row-2", "row-3", "row-4", "row-5", "fmt", "menu", "dlg"],
+  "markup": [],
+  "notes": [
+    "Drawn 2026-12-23 on a private port (in memory) by the CLI (`add`) and exported with `excalidraw-canvas export` before a tab opened it. Opened in a tab afterwards: it loaded, and the first sync recorded no change."
+  ]
+}

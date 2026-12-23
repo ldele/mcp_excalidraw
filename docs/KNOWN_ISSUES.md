@@ -130,6 +130,8 @@ Open weaknesses, recurring failures, workarounds. Log a bug the second time it a
   number: a sync sends the revision it was based on and a stale one is refused with 409. The
   refused tab then reloads the server's scene, which drops a stroke it had not saved, so taking
   it as it stands would lose the markup this entry is about. Adopting it needs that half changed.
+- **2026-12-05, a third sighting (T-035):** a Scribe review round had two tabs connected; the header's
+  Send button was reported as not registering, then still not with one tab (T-035, open).
 
 ## KI-8 — a push to this fork creates no workflow run; a dispatch does
 - **Symptom:** `git push` to `main` lands (`pushed_at` moves, `git ls-remote` agrees) and

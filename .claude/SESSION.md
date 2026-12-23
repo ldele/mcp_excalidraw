@@ -1,8 +1,18 @@
-<!-- status: active · updated: 2026-12-22 · class: append-only -->
+<!-- status: active · updated: 2026-12-23 · class: append-only -->
 
 # SESSION — handoff baton
 
 Append-only. Newest entry on top. Never rewrite a past entry; correct with a new one.
+
+## 2026-12-23 — Claude Code — six consumer reports worked; `dialog` and `menu` roles; STAGED
+- **Done (DEVLOG 2026-12-23, (b)):** T-032, T-033, T-034, T-036 and T-037 fixed and closed. T-035: the
+  approval ticks are fixed; the Send box that did not register is not reproduced, and stays open.
+  `dist/` is rebuilt, so every project on the linked binary has it. State files brought up to date.
+- **Checked:** 375 corpus and server tests, the seven check scripts, 38 browser tests, a live round
+  trip in a tab. CI was green on `396892d`; **not run** on this change (KI-8).
+- **Next:** the upstream merge to `891b02d` (the owner's decision): seven files conflict, and #156
+  replaces the header our Send button is in. Then a round with marks on single components (KI-3).
+- **Picks up:** any session here, once this is committed; the owner runs the `git merge`.
 
 ## 2026-12-22 (b) — Claude Code (from UI-Wizard) — captured screens read and render; STAGED
 - **Done (DEVLOG 2026-12-22 (b)):** the render crash on a shape far outside its frame is fixed; strokes in
@@ -23,14 +33,3 @@ Append-only. Newest entry on top. Never rewrite a past entry; correct with a new
 - **Checked:** 324 corpus tests, the seven check scripts, 37 browser tests. **Not run:** CI (KI-8). KI-10 moved to the archive.
 - **Next:** the owner on 157.
 - **Picks up:** any session here, after that.
-
-## 2026-11-23 (b) — Claude Code — T-009 sent upstream as #153; session closed; FORK.md STAGED
-- **Done:** (a)'s close-out is committed and pushed as `6cbd167`. T-009 was rebased onto upstream
-  2.2.0 and the owner opened yctimlin/mcp_excalidraw#153 (open, no comments yet). T-014 was ported
-  too but held: upstream declined that guard in #122 and fixed the cause in #142.
-- **Plan:** https://claude.ai/artifact/8xXsn5ivRXzjkJswTMLZ1s, checked against all 145 upstream
-  issues and PRs. Next candidate T-017 waits on #153; each PR needs the owner's yes.
-- **Where:** FORK.md's T-009 row (now pointing to #153) is staged. The PR checkout is
-  `C:\Projects\mcp_excalidraw-upstream`, branch `t009-waypoints-2.2.0`; `t014-empty-sync.patch` is there.
-- **Next:** check #153; CI still unrun since `6414461` (KI-8); PR 1 round 3 (KI-3).
-- **Picks up:** a session with a browser pane, the owner at it for round 3.

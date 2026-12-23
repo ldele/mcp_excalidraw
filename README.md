@@ -42,12 +42,13 @@ Compared with upstream **2.2.0**, merged into this fork on 2026-11-16:
 | **After a restart** | The scene is gone, unless `EXCALIDRAW_DATA_DIR` turns on one store shared by every port | Saved per port by default, change log included. `EXCALIDRAW_NO_PERSIST=1` turns it off; `EXCALIDRAW_DATA_DIR` switches to upstream's store |
 | **A request from another site's page** | Answered: CORS is open to every origin | Refused with 403, on the API and on the socket. `CANVAS_ALLOWED_ORIGINS` lists exceptions |
 | **A tab's sync** | Clears the store and rewrites it | Merges element by element. An empty sync against a drawing is refused unless it says `allowEmpty` |
-| **`apply`** | Create, update, then delete: a patch that re-creates an id it deletes loses it | Delete, create, then update |
+| **`apply`** | Create, update, then delete: a patch that re-creates an id it deletes loses it, and an unknown id stops it halfway | Delete, create, then update; an unknown id stops it before anything changes |
 | **An agent's edit in an open tab** | Re-prepares the whole drawing and turns the canvas read-only for a moment: slow on a large drawing, and a stroke being drawn is lost | Prepares only the elements the edit touches and keeps the canvas editable (T-029, T-030) |
 | **Deleting a labelled shape** | Its label stays drawn | The label goes with it |
 | **A shape's label** | A `fontSize` or `fontFamily` given with it stays on the shape, and the label is drawn in the default font; `textAlign` and `verticalAlign` are stored but the label is always drawn centred | The label takes the font it was given, and is drawn where its alignment says |
 | **A wireframe's look** | Excalidraw's defaults: a hand-drawn double line, corners up to 32px | A shape created with a `role` gets a clean 1px line and that role's corner, unless its author says otherwise; `look` gives an older drawing the same. In a PNG, a symbol the font lacks no longer changes the font of its whole label |
-| **Arrows** | A bound arrow drops its waypoints when created; an elbowed arrow exports unbindable (`fixedPoint: null`); an arrow to a frame comes back unbound from a tab | All three keep what the agent gave them |
+| **Arrows** | A bound arrow drops its waypoints when created (fixed upstream after 2.2.0, by our #153); a routed arrow's ends are aimed at the shapes' centres, so an elbow ends in a diagonal; an elbowed arrow exports unbindable (`fixedPoint: null`); an arrow to a frame comes back unbound from a tab | All four keep what the agent gave them |
+| **An empty text element** | Stops a render, and a tab from loading the drawing at all | Draws nothing and is kept |
 | **The agent skill** | Drawing and diagram guidance | Adds the wireframe conventions (`skills/excalidraw-skill/references/wireframe-conventions.md`) and the review loop |
 
 Everything else is upstream's as it stands: rendering, Mermaid, `share`, snapshots, `selection`,
@@ -64,7 +65,9 @@ changes upstream's files and the test that fails if a merge undoes it.
 - **Component roles** such as `button`, `input`, `card`, `checkbox`, `chart` and `table` are
   inferred from geometry, fill and wording. An uncertain guess carries a `?`. `"role": "chart"` on
   an element declares the role, and the reading takes it as given. `progress`, for a progress
-  bar, meter or gauge, is declared only, and takes the bar's fill in with it.
+  bar, meter or gauge, is declared only, and takes the bar's fill in with it. `dialog` and `menu`
+  are declared only as well: drawn over the screen, each reads with its place on it
+  (`over [s01], centre`), and what it covers stays the screen's.
 - **Reading order** is top to bottom, then left to right within a row (`3.`, `3.1.`). An element
   beside a stacked column, such as a full-height sidebar, reads as a column of its own, so the rows
   beside it stay rows.

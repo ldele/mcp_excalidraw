@@ -176,8 +176,8 @@ the role and leave the style keys out**: a new shape with a `role` gets a clean 
 |---|---|
 | header, footer, sidebar, panel, divider, screen | square (`"roundness": null`) |
 | checkbox, progress, icon | 4px |
-| button, input, list-item, chart, table, image | 6px |
-| card | 8px |
+| button, input, list-item, menu, chart, table, image | 6px |
+| card, dialog | 8px |
 
 The label of a `list-item` or an `input` starts at the left; every other label is centred.
 Anything you set yourself is kept: write the product's own radius as
@@ -247,6 +247,8 @@ file row or an input's placeholder reads as drawn with `"textAlign": "left"` (T-
 | Avatar | circle 32–48 | `#d7d5cc` | | `avatar` |
 | Icon glyph | square or circle 16–28, no label | transparent / `#8a867d` | **declare `icon`** — undeclared it reads as a checkbox or a radio | `icon` |
 | Progress bar, meter, gauge | track h 8–16, the fill inside it | track `#e9ecef`, fill accent primary | **declare `progress` on the track**; the fill and any ticks inside are read as part of it. Label the track with the value ("60%", "3 of 5") | `progress` |
+| Dialog | centred over its screen, inside the frame, drawn last | `#ffffff` / `#14130f` | **declare `dialog`** and give it a fill; see below | `dialog` |
+| Open menu | under the button that opens it, drawn last | `#ffffff` / `#d7d5cc` | **declare `menu`** and give it a fill; `list-item` rows inside | `menu` |
 
 **Tabs and segmented controls** are just a row of buttons on a shared `y` with
 exactly one filled in the primary accent. There is no `tab` role — that is fine, and
@@ -257,20 +259,25 @@ reader (and the person building it) which state is active. Put the group inside 
 **Sidebars and headers must actually span their edge.** A "sidebar" that stops 200px
 short of the bottom reads as a `card`. Pin it corner to corner.
 
-**Menus and dialogs** (checked against a reading on 2026-11-27). There is
-no `menu` or `dialog` role, so they are drawn from the roles that exist:
+**Menus and dialogs** are drawn where they open, over the screen, inside its frame (T-034).
+`dialog` and `menu` are declared only; undeclared, either reads as `card?`:
 
 - **The menu row** is a `header` 40 high across the frame's top, holding one `button` per
   menu, transparent fill and stroke, label `strokeColor` `#14130f`. It reads as
   `header` with `button "File"`, `button "Edit"` and so on nested under it.
-- **An open menu** is a `card` under its menu's button, holding `list-item` rows 28 high,
-  white on white, label `"textAlign": "left"`, with a `divider` between groups. The
-  reading lists them in order under the card, the dividers included, so the groups show.
-- **A dialog** is a frame of its own, beside its screen and smaller than it, named
-  `"S02 — Export (dialog over S01)"`, with a flow from the entry that opens it. A
-  rectangle drawn over the screen inside its frame reads as `card?`, the same as a card;
-  the separate frame is what makes it a dialog in the reading. Where it sits over its
-  screen is not in the reading.
+- **An open menu** is a rectangle with `"role": "menu"` under its menu's button, holding
+  `list-item` rows 28 high, white on white, with a `divider` between groups. The reading
+  lists them in order under the menu, the dividers included, so the groups show.
+- **A dialog** is a rectangle with `"role": "dialog"`, holding a heading of 20px or more, which
+  names it, and its buttons. It reads after the rest of the screen, with its place on it:
+  `dialog "Book format"  [dlg] rectangle 480x300 · fill #ffffff · over [s01], centre`.
+- **Give both a fill, and draw them and their contents last.** What a filled dialog covers was
+  drawn before it and stays the screen's; what is drawn after it, inside it, is the dialog's.
+  With no fill nothing is covered, and whatever lies inside its box reads as its own.
+- **No dimmed layer behind a dialog.** A rectangle over the whole screen would hold everything
+  on it; the role already says the dialog floats.
+- When the screen under the dialog has to be marked up as well, draw the screen twice: once
+  bare, once with the dialog, each in a frame of its own.
 
 ---
 
@@ -308,8 +315,8 @@ Cheap to add, and it's the difference between a spec and a suggestion.
 
 Valid roles: `button`, `input`, `heading`, `header`, `footer`, `sidebar`, `card`,
 `checkbox`, `radio`, `avatar`, `icon`, `list-item`, `divider`, `chart`, `table`, `progress`,
-`image`, `text`. An unknown role is rejected by the API. `progress` is never inferred: a bar
-you do not declare reads as whatever its geometry suggests.
+`dialog`, `menu`, `image`, `text`. An unknown role is rejected by the API. `progress`, `dialog` and
+`menu` are never inferred: one you do not declare reads as whatever its geometry suggests.
 
 Three more are in the vocabulary and are the reader's own, so there is nothing to gain by
 declaring them: `screen` comes from a native frame, or from containment for a top-level
@@ -425,14 +432,14 @@ screen's top-right corner, transparent, and give it the screen's id with `-appro
 ```
 
 (For the 1160-wide frame at (120, 120): x = frame right − 136, y = frame top + 16.) It is never a
-component: no `checkbox?`, no `shape`. A fill, or any mark of a person's whose centre is inside
-it, ticks it, and that mark is not listed as an annotation. `wireframe` prints each screen
+component: no `checkbox?`, no `shape`. A fill, any mark of a person's whose centre is inside
+it, or a stroke no longer than the box that starts in it and runs out, ticks it, and that mark is not listed as an annotation. `wireframe` prints each screen
 `· approved` or `· not approved yet` with `Approved: 1 of 2 screens.` at the top; `changes`
 reports a tick as `↳ approves screen [s01] …`, and a fill taken off as `withdraws approval of`.
 The boxes show which screens are done; the Send box says the round is.
 
 **A round ends when the person sends it** (ADR-007). The legend carries a "Send to Claude" box,
-`legend-send`; the person ticks it, with any mark inside it or a fill, when the round is done.
+`legend-send`; the person ticks it, by hand as an approval box or with a fill, when the round is done.
 On a canvas with that box the page's header shows a "Send to Claude" button, which draws the
 tick for them: point the person at the button, it is easier than drawing in the box.
 Until then `changes`, `wireframe` and their MCP tools hold back what that person did since the

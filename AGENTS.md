@@ -15,23 +15,15 @@ component roles, reading order, navigation flows — plus a review loop where a 
 up and the agent reads the markup attributed to the component it refers to. What the fork adds and
 why it must not be `npx`'d: **[FORK.md](FORK.md)**.
 
-**State (2026-11-20):** three upstream merges taken (2026-08-07; 2026-10-07, upstream 2.1.2,
-SPEC-002; 2026-11-16, upstream 2.2.0, SPEC-004). The 2.2.0 merge is on `main` as `c800fa8`,
-pushed, with CI green (`FORK.md` § Upstream 2.2.0). The two-way markup leg has run with a human
-and works, but the attribution accuracy it
-exists to measure is **still untaken** (ROADMAP PR 1, KI-3). No ticket is open in
-`docs/TICKETS.md`. ADR-003 (screens as named frames,
-T-028) is on `main` as `6414461`, pushed (SPEC-005). ADR-004 (a mark's intent is its colour, with
-a legend) is on `main` as `1a5f530` (SPEC-006) and ADR-005 (an approval box per screen) as
-`a420ce5` (SPEC-007), both pushed; T-027 is closed. PR 4, the geometry lint (ADR-002,
-SPEC-008), is on `main` as `5c5daf6`, pushed. PR 1's round 1 gave one mark, a miss (KI-10).
-The lint's misfires on that drawing are fixed (`2b97ebe`) and KI-10 with ADR-006 (`31d1f6e`),
-both pushed. T-006, T-021, T-017, T-018, T-019, T-004, T-008 and T-005 are fixed and pushed (last `1e7f468`).
-T-029 and T-030 (agent edits lagged the tab, dropped a stroke) are fixed (`ee05783`). ADR-007
-(markup is sent, not watched), T-002 and T-003 are decided (2026-11-20); ADR-007 is built
-(SPEC-009); T-002 and T-003 are fixed. PR 1's round 2 ran (two human marks, both hits). The header's Send button (ADR-007 option 3) is
-built. T-031 (an agent's line or arrow read as a person's move) is fixed. **Next: a round with
-marks on single components (KI-3), sent with the button.** Detail: `.claude/CONTEXT.md`.
+**State (2026-12-23):** three upstream merges taken, the last 2.2.0 (2026-11-16, SPEC-004).
+Upstream is three commits ahead (`891b02d`); merging them is the next change, and #156 replaces the
+header our "Send to Claude" button sits in (`FORK.md`). ADR-001 to ADR-008 are accepted and built:
+frames as screens, markup by colour, approval and Send boxes, the geometry lint, the product look.
+One ticket is open in `docs/TICKETS.md`: T-035, a Send box that did not register, not reproduced.
+The other five of T-032 to T-037 were fixed on 2026-12-23, `dialog` and `menu` roles among them. The markup round has run twice with a person (three marks, all round whole
+screens); attribution on single components is **still unmeasured** (ROADMAP PR 1, KI-3).
+**Next:** the upstream merge, then a round with marks on single components. Detail:
+`.claude/CONTEXT.md`.
 **Stack:** Node ≥ 20 · TypeScript ESM → `dist/` · React 18 + Vite frontend on `@excalidraw/excalidraw`.
 Full stack + constraints: `.claude/CONTEXT.md`.
 

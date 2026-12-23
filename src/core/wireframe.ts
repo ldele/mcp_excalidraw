@@ -18,6 +18,7 @@ import {
   SIDEBAR_MIN_HEIGHT_RATIO, CONTROL_MAX_HEIGHT, HEADING_MIN_FONT_SIZE, TICKBOX_MAX_SIZE,
   AVATAR_MAX_SIZE, DIVIDER_MAX_THICKNESS, CONTAINMENT_TOLERANCE
 } from './reader-rules.js';
+import { Drawn, isOverlay, placeOver, separates } from './overlay.js';
 import { LintFinding, lintWireframe } from './wireframe-lint.js';
 
 // ─── Reading a wireframe as a UI, not as geometry ──────────────
@@ -48,6 +49,8 @@ export interface WireframeNode {
   parts?: WireframeNode[];
   // A screen with an approval box: ticked by a person or not yet (ADR-005).
   approval?: Approval;
+  // A dialog or an open menu: the screen it is drawn over, and where on it (T-034).
+  over?: { screenId: string; place: string };
 }
 
 export interface WireframeFlow {
@@ -235,6 +238,9 @@ interface Placement {
 // holds it, and never to anything outside the frame. A member wholly outside
 // its frame, or whose frame is gone, nests by geometry like any element, as does
 // everything with no `frameId`. A scene with no frames nests exactly as before.
+//
+// A declared dialog or menu (T-034, overlay.ts) belongs to its screen, whatever card it covers,
+// or to the dialog it was opened from; what it covers is not inside it.
 function buildTree(nodes: WireframeNode[]): WireframeNode[] {
   const frames = new Map(
     nodes.filter(node => node.element.type === 'frame').map(node => [node.id, node])
@@ -258,6 +264,14 @@ function buildTree(nodes: WireframeNode[]): WireframeNode[] {
     return !frames.has(candidate.id) && contains(frame.box, candidate.box);
   };
 
+  const drawn = new Map<string, Drawn>(nodes.map((node, z) =>
+    [node.id, { id: node.id, element: node.element, box: placed(node).box, z }]));
+  const overlays = nodes.filter(node => isOverlay(node.element)).map(node => drawn.get(node.id)!);
+  // The outermost box that holds an overlay: the screen it is drawn over.
+  const screenOf = (node: WireframeNode, larger: WireframeNode[]): WireframeNode | undefined =>
+    larger.find(other => !isOverlay(other.element) &&
+      area(placed(other).box) > area(placed(node).box) && contains(placed(other).box, placed(node).box));
+
   const bySize = [...nodes].sort((a, b) => area(placed(b).box) - area(placed(a).box));
   const roots: WireframeNode[] = [];
 
@@ -276,6 +290,8 @@ function buildTree(nodes: WireframeNode[]): WireframeNode[] {
     for (let j = i - 1; j >= 0; j--) {
       const candidate = bySize[j]!;
       if (frame && !withinFrame(candidate, frame)) continue;
+      if (isOverlay(node.element) && !isOverlay(candidate.element)) continue;
+      if (overlays.some(over => separates(over, drawn.get(node.id)!, drawn.get(candidate.id)!))) continue;
       const candidateBox = placed(candidate).box;
       if (area(candidateBox) <= area(box)) continue;
       if (contains(candidateBox, box)) {
@@ -284,6 +300,7 @@ function buildTree(nodes: WireframeNode[]): WireframeNode[] {
       }
     }
     parent ??= frame;
+    if (!parent && isOverlay(node.element)) parent = screenOf(node, bySize.slice(0, i));
 
     if (parent) parent.children.push(node);
     else roots.push(node);
@@ -633,6 +650,7 @@ function deriveScreenName(screen: WireframeNode): string | undefined {
 
   const walk = (node: WireframeNode, insideHeader: boolean): string | undefined => {
     for (const child of node.children) {
+      if (isOverlay(child.element)) continue; // a dialog's title is the dialog's
       if (child.role === 'heading' && child.label) return child.label;
       const inHeader = insideHeader || child.role === 'header';
       if (inHeader && !headerText && child.label && child.role === 'text') {
@@ -732,6 +750,8 @@ export function readWireframe(sceneElements: ServerElement[]): WireframeModel {
     if (isApprovalId(el.id)) return false;
     if (el.type === 'text' && el.containerId && context.has(el.containerId)) return false;
     if (el.type === 'freedraw') return false;
+    // A text with no characters draws nothing, sized or not (T-037).
+    if (el.type === 'text' && !effectiveLabel(el, context, boundLabels)) return false;
     const box = boxOf(el);
     return box.w > 0 || box.h > 0;
   });
@@ -786,7 +806,11 @@ export function readWireframe(sceneElements: ServerElement[]): WireframeModel {
       node.children = kept(node.children);
       node.parts = parts;
     }
-    node.children = inReadingOrder(node.children);
+    // A dialog or menu lies over its siblings, in nobody's row: it reads after them.
+    node.children = [
+      ...inReadingOrder(node.children.filter(child => !isOverlay(child.element))),
+      ...inReadingOrder(node.children.filter(child => isOverlay(child.element)))
+    ];
     for (const child of node.children) assign(child, node, node.children);
   };
   const orderedRoots = inReadingOrder(roots);
@@ -800,6 +824,12 @@ export function readWireframe(sceneElements: ServerElement[]): WireframeModel {
       const name = deriveScreenName(screen);
       if (name) screen.label = name;
     }
+  }
+
+  for (const node of nodes.filter(candidate => isOverlay(candidate.element))) {
+    node.label ??= deriveScreenName(node);
+    const screen = screenAncestorOf(node, parents);
+    if (screen) node.over = { screenId: screen.id, place: placeOver(node.box, screen.box) };
   }
 
   for (const approvalBox of approvalBoxes) {
@@ -906,6 +936,7 @@ function nodeSummary(node: WireframeNode): string {
   if (hasVisibleFill(element)) details.push(`fill ${element.backgroundColor}`);
   if (element.locked) details.push('locked');
   if (element.origin === 'human') details.push('drawn by human');
+  if (node.over) details.push(`over [${node.over.screenId}], ${node.over.place}`);
 
   return details.join(' · ');
 }

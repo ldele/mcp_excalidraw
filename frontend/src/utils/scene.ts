@@ -496,8 +496,15 @@ export const prepareServerScene = (
     null,
     { repairBindings: true, refreshDimensions: opts.refreshDimensions ?? false }
   )
-  assertScenePreserved(elements, restored)
-  return restored
+  // Fork (T-037): restore marks a text with no characters as deleted, and the check below then
+  // refused the whole scene over an empty table cell. It draws nothing, so it is kept as it came:
+  // dropped here, the tab's next sync would report it as deleted by a person.
+  const emptyText = new Set(elements.filter(el => el.type === 'text' && !el.isDeleted &&
+    !(el as { text?: string }).text).map(el => el.id))
+  const kept = emptyText.size === 0 ? restored
+    : restored.map(el => emptyText.has(el.id) && el.isDeleted ? { ...el, isDeleted: false } : el)
+  assertScenePreserved(elements, kept)
+  return kept
 }
 
 /**

@@ -41,6 +41,12 @@ test('a person\'s stroke inside the box sends the round; an agent\'s or a note b
   assert.deepEqual([...sent.tickIds], ['tick']);
 });
 
+// T-035: the Send box takes a tick by the approval box's rule. The centre here is 5px below the box.
+test('a tick that starts in the box and runs below it sends the round', () => {
+  const stroke = mark('tick', 141, 13, 'human', 12, { width: 104, height: 80, points: [[0, 0], [30, 80], [104, 10]] });
+  assert.equal(isSent(sendState([box({ width: 268, height: 48 }), stroke])), true);
+});
+
 test('a person\'s fill of the box sends it, and the round start comes from the log', () => {
   const filled = box({ backgroundColor: '#b2f2bb', origin: 'human', rev: 15 });
   const state = sendState([filled], [record(10, 'legend-send', 'agent'), record(15, 'legend-send', 'human', 'update')]);

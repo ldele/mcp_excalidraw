@@ -92,6 +92,14 @@ describe('the frontend echo is not an edit', () => {
     assert.equal(diff(authored, echoed), null);
   });
 
+  // T-032, observed 2026-12-23: the record was `fontSize: null -> 20`, by human.
+  test('text drawn without a size survives first render unchanged, and a real resize is seen', () => {
+    const authored = { id: 't1', type: 'text', x: 20, y: 60, text: 'Hello' };
+    const echoed = { ...authored, ...RENDER_DEFAULTS, width: 45, height: 25, strokeColor: '#1e1e1e', fontFamily: 5, fontSize: 20 };
+    assert.equal(diff(authored, echoed), null);
+    assert.equal(diff(authored, { ...echoed, fontSize: 28 }).after.fontSize, 28);
+  });
+
   // The guard must not swallow the edits it sits beside.
   // T-026, observed 2026-11-16 with one tab on a private canvas: unlabelled cards and a 26 px icon
   // the agent drew with a font key came back from the first click as "text styling changed" or

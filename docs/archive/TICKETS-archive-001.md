@@ -4,6 +4,41 @@
 
 Closed tickets, moved here from `docs/TICKETS.md` when they were closed, **verbatim** per cpc ADR-071, and listed in `TICKETS-INDEX.md`. Newest on top. Append-only; never edited.
 
+## T-032 — A tab's sync re-marks an agent's screen frame as drawn by a person, and the reader drops it as markup
+- **Status:** fixed · 2026-12-23
+- **From:** dnd_crawler_rust session (1.3.0) · 2026-11-16
+- **Symptom:** wireframe: [s23] and [s24], 960x600 transparent frames an agent drew, read as 2 annotations after a frontend sync at rev 1674 set origin human (version 1 -> 2, only boundElements [] and fontFamily 2 added); their 31 children land under 'Outside any screen'; score went screens 25 / orphans 0 at rev 1673 to screens 23 / orphans 31
+- **Reproduce:** excalidraw-canvas import docs/engine/wireframes/adr-0057-screens.excalidraw --replace; wireframe --score (dnd_crawler_rust, scene at da7bea6); the rule is collectMarkup in src/core/wireframe.ts: origin === 'human' && looksLikeAnnotation, with trustOrigin on
+- **Resolution:** DEVLOG 2026-12-23. The reported frames were T-026's bug (font keys on a shape), fixed 2026-11-16 in bd24f30: a transparent 960x600 frame, with and without font keys, stays the agent's after a real tab's sync. The same sync still flipped text drawn with no fontSize, which the editor fills with 20; that is fixed now (EDITOR_DEFAULTS in src/core/changes.ts), test in tests/frontend-echo.test.mjs. dnd_crawler_rust's own scene was not re-run
+
+## T-033 — export writes a CLI-made shape's inline label as <id>-label, an element the live canvas cannot get or update
+- **Status:** fixed · 2026-12-23
+- **From:** dnd_crawler_rust session (1.3.0) · 2026-11-17
+- **Symptom:** Rows made with add/apply and a 'label' (e.g. [s30-i0] rectangle) keep the label inline on the canvas (get s30-i0 shows label:{text}, boundElements None). export writes it as a separate bound text [s30-i0-label]. An apply update on s30-i0-label then fails: 'Error: Element s30-i0-label not found', and an apply stops at that update, leaving later updates in the patch unapplied with no partial-apply report. Shapes from an imported file keep real bound labels (s28-i1-label works). Score unaffected (screens 31, fallbacks 0).
+- **Reproduce:** add a rectangle with label {text}; export --out f.excalidraw (lists <id>-label); apply {update:[{id:'<id>-label',set:{y:...}}]} -> not found; seen at rev 4250-4272 on port 3001
+- **Resolution:** DEVLOG 2026-12-23. apply reads the whole patch before sending anything, so an unknown id in update or delete changes nothing and says so. get, update and apply answer <id>-label with the shape that holds the label. A label has no position of its own, so the y in the report has nothing to set
+
+## T-034 — No dialog or menu role: a dialog drawn over its screen reads card?, and its place over the screen is not in the reading
+- **Status:** fixed · 2026-12-23
+- **From:** Writing App session (1.3.0) · 2026-11-27
+- **Symptom:** A wireframe cannot say dialog or menu. A rectangle drawn over the screen inside its frame, with a heading and a button, reads 'card? [overlay] rectangle 480x300' (inferred, the same as a card); an open menu reads as card + list-item. The recipe added 2026-11-27 to wireframe-conventions.md section 4 works around it with a separate frame named '(dialog over S01)', so the reading cannot say where the dialog sits over its screen.
+- **Reproduce:** dist/bin.js 1.3.0 on port 3917: frame s01 1200x760; rectangle 'overlay' 480x300 at x 560, y 340, no role, holding text 'Book format' 22px and a button 'Apply'. wireframe prints '3. card?  [overlay] rectangle 480x300'. Asked: a declarable 'dialog' (and 'menu') role, and a reading line giving a dialog's position over its screen.
+- **Resolution:** DEVLOG 2026-12-23 (b). The owner chose both roles, declared only. A filled dialog or menu drawn last over its screen holds its own contents, leaves what it covers to the screen, and reads with its place: over [s01], centre. The separate-frame recipe is replaced in wireframe-conventions.md section 4
+
+## T-036 — An arrow bound to two boxes is re-aimed at their centres, so a routed elbow arrow gets a diagonal last segment
+- **Status:** fixed · 2026-12-23
+- **From:** BlackBox (1.3.0) · 2026-12-08
+- **Symptom:** MAP-01 (BlackBox docs/wireframes/MAP-01-screens-and-links.gen.py) draws multi-point elbow arrows routed through gaps; with startBinding/endBinding set, the rendered end segments point at each box centre and cut diagonally across. Drawn unbound as a workaround, so describe no longer sees those edges as links.
+- **Reproduce:** add an arrow with points [(0,0),(0,-80),(400,-80),(400,0)] bound to two rectangles; screenshot --renderer node
+- **Resolution:** DEVLOG 2026-12-23. An end drawn horizontal or vertical stays so and meets the edge it was drawn to, also when the shape moves within reach of it (src/core/arrow-ends.ts). A bound arrow can be routed again, so the unbound workaround in MAP-01 can go. An end drawn at a slant is aimed at the centre as before
+
+## T-037 — The node renderer fails on an empty text element: Scene restore lost element
+- **Status:** fixed · 2026-12-23
+- **From:** BlackBox (1.3.0) · 2026-12-08
+- **Symptom:** A wireframe table row with an empty cell (text '') made screenshot --renderer node fail with 'Scene restore lost element'; the canvas itself draws it. Worked around by skipping empty cells in the generator.
+- **Reproduce:** add a text element with text '' inside a frame; screenshot --frame s1 --renderer node --out x.png
+- **Resolution:** DEVLOG 2026-12-23. One text with no characters stopped the whole scene, in a render and in a browser tab, which could not load it (the report has the canvas drawing it; a tab opened today did not). prepareServerScene keeps it, and the reading leaves it out. tests/render-empty-text.test.mjs, tests/browser/empty-text.spec.mjs
+
 ## T-031 — An agent's line whose first point is not the origin reads as a person's move
 - **Status:** fixed · 2026-11-21
 - **From:** self (unknown) · 2026-11-20

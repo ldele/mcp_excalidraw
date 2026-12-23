@@ -30,6 +30,8 @@ const RADIUS: Partial<Record<ComponentRole, number | null>> = {
   progress: 4,
   icon: 4,
   card: 8,
+  dialog: 8,
+  menu: 6,
   chart: 6,
   table: 6,
   image: 6

@@ -50,6 +50,7 @@ import { renderScene, RenderError, MAX_SCALE } from './core/render/index.js';
 import { originGuard, corsOptions, verifySocketClient } from './core/origin-guard.js';
 import { openSceneStore, flushScene, saveSceneAfterWrites, canvasIdentity, sceneFile } from './core/scene-store.js';
 import { boundTextIds } from './core/bound-text.js';
+import { squareEnd } from './core/arrow-ends.js';
 import {
   CanvasFileImmutabilityError,
   CanvasFileReferenceError,
@@ -999,11 +1000,14 @@ function resolveArrowBindings(batchElements: ServerElement[], includeExisting = 
     const GAP = 8;
     const startFaces = waypoints[0] ?? endCenter;
     const endFaces = waypoints[waypoints.length - 1] ?? startCenter;
+    // Fork (T-036): an end the caller drew square to its shape stays square.
+    const startSquare = startEl && given ? squareEnd(startEl, given[0]!, startFaces) : null;
+    const endSquare = endEl && given ? squareEnd(endEl, given[given.length - 1]!, endFaces) : null;
     const startPt = startEl
-      ? computeEdgePoint(startEl, startFaces.x, startFaces.y)
+      ? startSquare ?? computeEdgePoint(startEl, startFaces.x, startFaces.y)
       : startCenter;
     const endPt = endEl
-      ? computeEdgePoint(endEl, endFaces.x, endFaces.y)
+      ? endSquare ?? computeEdgePoint(endEl, endFaces.x, endFaces.y)
       : endCenter;
 
     // Apply gap: move start point slightly away from source, end point slightly away from target
