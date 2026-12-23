@@ -20,7 +20,7 @@
     "dev:server": "npx tsc --watch",
     "production": "npm run build && npm run canvas",
     "sync:skills": "node scripts/sync-skills.mjs",
-    "test": "npm run test:corpus && npm run test:mcp && npm run test:bind && npm run test:render && npm run test:state && npm run test:durable && npm run test:share && npm run test:paths",
+    "test": "npm run test:corpus && npm run test:mcp && npm run test:bind && npm run test:render && npm run test:state && npm run test:durable && npm run test:share && npm run test:paths && npm run test:obsidian",
     "test:corpus": "npm run build:server && node --test \"tests/**/*.test.mjs\"",
     "test:bind": "npm run build:server && node scripts/check-local-bind.mjs",
     "corpus:update": "npm run build:server && node scripts/update-corpus.mjs",
@@ -33,6 +33,7 @@
     "test:durable": "npm run build:server && node scripts/check-durable-state.mjs",
     "test:share": "npm run build:server && node scripts/check-share-url.mjs",
     "test:paths": "npm run build:server && node scripts/check-file-paths.mjs",
+    "test:obsidian": "npm run build:server && node scripts/check-obsidian-md.mjs",
     "type-check": "npx tsc --noEmit"
   },
   "dependencies": {

@@ -282,6 +282,7 @@ npm run test:state    # import, snapshot restore, sync validation, the fork's st
 npm run test:durable  # upstream's opt-in store (EXCALIDRAW_DATA_DIR)
 npm run test:share    # the share target
 npm run test:paths    # MCP file tools stay inside EXCALIDRAW_EXPORT_DIR
+npm run test:obsidian # Obsidian .excalidraw.md import, its 10 MiB decompression cap included
 npm run type-check && npm run type-check:frontend
 ```
 

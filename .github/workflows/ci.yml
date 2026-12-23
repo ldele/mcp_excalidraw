@@ -71,6 +71,8 @@ jobs:
         run: npm run test:share
       - name: File path containment (#148)
         run: npm run test:paths
+      - name: Obsidian import, with its 10 MiB cap (#159)
+        run: npm run test:obsidian
 
   compat:
     name: Node ${{ matrix.node }} (keypoint only)
