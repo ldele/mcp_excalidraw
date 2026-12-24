@@ -49,6 +49,8 @@ export interface WireframeNode {
   parts?: WireframeNode[];
   // A screen with an approval box: ticked by a person or not yet (ADR-005).
   approval?: Approval;
+  // What approves it: a person's ticks in its box, the box itself when filled, a green ring.
+  approvedBy?: string[];
   // A dialog or an open menu: the screen it is drawn over, and where on it (T-034).
   over?: { screenId: string; place: string };
 }
@@ -728,13 +730,13 @@ export function readWireframe(sceneElements: ServerElement[]): WireframeModel {
   // Approval boxes (ADR-005) are no component, and a person's mark inside one is its tick, not an
   // annotation.
   const approvalBoxes = allElements.filter(el => isApprovalId(el.id));
-  const tickedBoxIds = new Set<string>();
+  const ticksByBox = new Map<string, string[]>();
   const tickIds = new Set<string>();
   for (const mark of markupElements) {
     if (mark.origin !== 'human') continue;
     const holder = approvalBoxHolding(mark, approvalBoxes);
     if (holder) {
-      tickedBoxIds.add(holder.id);
+      ticksByBox.set(holder.id, [...(ticksByBox.get(holder.id) ?? []), mark.id]);
       tickIds.add(mark.id);
     }
   }
@@ -832,10 +834,15 @@ export function readWireframe(sceneElements: ServerElement[]): WireframeModel {
     if (screen) node.over = { screenId: screen.id, place: placeOver(node.box, screen.box) };
   }
 
+  const approve = (screen: WireframeNode, ids: string[]): void => {
+    screen.approval = 'approved';
+    screen.approvedBy = [...(screen.approvedBy ?? []), ...ids];
+  };
   for (const approvalBox of approvalBoxes) {
     const screen = screenOfApprovalBox(approvalBox, screens);
     if (!screen) continue;
-    if (isFilled(approvalBox) || tickedBoxIds.has(approvalBox.id)) screen.approval = 'approved';
+    const by = [...(isFilled(approvalBox) ? [approvalBox.id] : []), ...(ticksByBox.get(approvalBox.id) ?? [])];
+    if (by.length > 0) approve(screen, by);
     else screen.approval ??= 'open';
   }
 
@@ -895,7 +902,7 @@ export function readWireframe(sceneElements: ServerElement[]): WireframeModel {
   const screenById = new Map(screens.map(screen => [screen.id, screen]));
   for (const note of markup) {
     const screen = note.targetId ? screenById.get(note.targetId) : undefined;
-    if (screen && note.intent === 'fine' && note.relation === 'encloses') screen.approval = 'approved';
+    if (screen && note.intent === 'fine' && note.relation === 'encloses') approve(screen, [note.id]);
   }
 
   return {

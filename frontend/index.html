@@ -60,17 +60,9 @@
         }
 
         /* Beside the toolbar, Send and Review would push it off a narrow window: hang them
-           underneath. An open review panel takes 302px of the window */
+           underneath */
         @media (max-width: 1299px) {
             .round-controls {
-                position: absolute;
-                top: calc(100% + 8px);
-                right: 0;
-                margin-right: 0;
-            }
-        }
-        @media (max-width: 1601px) {
-            .beside-panel .round-controls {
                 position: absolute;
                 top: calc(100% + 8px);
                 right: 0;
@@ -81,22 +73,64 @@
         /* Excalidraw's phone layout runs the toolbar itself past the edge, and keeps its own
            buttons down the right side: place Send by the window instead */
         @media (max-width: 729px) {
-            .round-controls, .beside-panel .round-controls { position: fixed; top: 64px; right: 48px; }
+            .round-controls { position: fixed; top: 64px; right: 48px; }
         }
 
         /* Fork (ADR-002): the review panel, in Excalidraw's sidebar and its colours */
+        /* Excalidraw sizes its sidebar from this variable, set in the element's own style. A docked
+           panel leaves the toolbar the 798px it needs */
+        .review-open .excalidraw {
+            --right-sidebar-width: clamp(260px, var(--review-width), calc(100vw - 48px)) !important;
+        }
+        @media (min-width: 1100px) {
+            .review-open .excalidraw {
+                --right-sidebar-width: clamp(260px, var(--review-width), calc(100vw - 798px)) !important;
+            }
+        }
+        .review-resize {
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 8px;
+            z-index: 1;
+            cursor: ew-resize;
+            touch-action: none;
+        }
+        .review-resize:hover, .review-resize:focus-visible, .review-resize:active {
+            background: var(--color-primary, #6965db);
+            opacity: 0.5;
+            outline: none;
+        }
         .review-panel .sidebar-tabs-root { min-height: 0; padding-bottom: 0; }
-        .review-panel .sidebar-tabs-root [role=tablist] { gap: 8px; padding: 0 12px 12px; }
+        .review-panel .sidebar-tabs-root [role=tablist] { gap: 6px; padding: 0 12px 12px; }
         .review-panel .sidebar-tabs-root [role=tabpanel] { min-height: 0; overflow-y: auto; }
+        .review-panel .sidebar-tab-trigger { flex: 1 1 auto; margin: 0; padding: 0 6px; font-size: 13px; white-space: nowrap; }
         .review-title { margin: 0; font-size: 16px; font-weight: 600; }
         .review-summary, .review-empty { margin: 0; padding: 12px; font-size: 13px; }
         .review-list { list-style: none; margin: 0; padding: 0 12px 12px; }
         .review-list li + li { margin-top: 8px; }
+        .review-item { display: flex; align-items: stretch; gap: 6px; }
+        .excalidraw .review-approve, .excalidraw .review-delete {
+            flex: none;
+            padding: 0 10px;
+            font-family: inherit;
+            font-size: 13px;
+            color: inherit;
+            background: transparent;
+            border: 1px solid var(--sidebar-border-color, #d7d5cc);
+            border-radius: var(--border-radius-lg, 8px);
+        }
+        .excalidraw .review-approve[aria-pressed=true] { color: #fff; background: #2f9e44; border-color: #2f9e44; }
+        .excalidraw .review-delete:hover { color: #e03131; border-color: #e03131; }
+        .excalidraw .review-approve:focus-visible, .excalidraw .review-delete:focus-visible {
+            outline: 2px solid var(--color-primary, #6965db);
+            outline-offset: 1px;
+        }
 
         .excalidraw .review-row {
             display: flex;
+            flex: 1;
+            min-width: 0;
             gap: 10px;
-            width: 100%;
             padding: 10px;
             text-align: left;
             font-family: inherit;

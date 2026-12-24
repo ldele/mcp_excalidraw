@@ -8,7 +8,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, '..', 'dist', 'core');
-const { reviewList } = await import(pathToFileURL(join(dist, 'review-list.js')).href);
+const { reviewList, sceneInTab } = await import(pathToFileURL(join(dist, 'review-list.js')).href);
+const { approvalMark } = await import(pathToFileURL(join(dist, 'send-tick.js')).href);
 const { readWireframe } = await import(pathToFileURL(join(dist, 'wireframe.js')).href);
 
 const screen = (id, x, name) => ({ id, type: 'frame', x, y: 0, width: 600, height: 400, name, origin: 'agent' });
@@ -47,11 +48,48 @@ test('marks come screen by screen, whatever order they were drawn in', () => {
   assert.deepEqual(marks.map(m => m.id), ['first', 'second']);
 });
 
-test('approved screens are counted', () => {
+test('each screen is listed with its approval and what gave it', () => {
   const box = { id: 's1-approval', type: 'rectangle', x: 460, y: 16, width: 120, height: 36, frameId: 's1', origin: 'agent' };
   const tick = { id: 't', type: 'freedraw', x: 480, y: 24, width: 20, height: 16, points: [[0, 0], [20, 16]], origin: 'human' };
-  const { screens, approved, marks } = reviewList(scene(box, tick));
-  assert.deepEqual([screens, approved, marks.length], [2, 1, 0]);
+  const { screens, marks } = reviewList(scene(box, tick));
+  assert.deepEqual(screens, [
+    { id: 's1', name: 'S1 — Cart', approved: true, approvedBy: ['t'], approvalBoxId: 's1-approval' },
+    { id: 's2', name: 'S2 — Receipt', approved: false, approvedBy: [] }
+  ]);
+  assert.equal(marks.length, 0);
+});
+
+test("the panel's Approve reads as a person's approval, with a box and without one", () => {
+  const box = { id: 's1-approval', type: 'rectangle', x: 460, y: 16, width: 120, height: 36, frameId: 's1', origin: 'agent' };
+  const base = scene(box);
+  const tick = { ...approvalMark(base[0], box, 'a'), width: 14, height: 13, origin: 'human' };
+  const green = { ...approvalMark(base.find(el => el.id === 's2'), undefined, 'b'), origin: 'human' };
+  const both = reviewList([...base, tick, green]);
+  assert.deepEqual(both.screens.map(s => [s.approved, s.approvedBy]), [[true, [tick.id]], [true, [green.id]]]);
+  assert.deepEqual(reviewList(base).screens.map(s => s.approved), [false, false]);
+});
+
+test('a filled approval box is what to take back', () => {
+  const box = { id: 's1-approval', type: 'rectangle', x: 460, y: 16, width: 120, height: 36, frameId: 's1', origin: 'human', backgroundColor: '#2f9e44' };
+  assert.deepEqual(reviewList(scene(box)).screens[0].approvedBy, ['s1-approval']);
+});
+
+test('the tab\'s scene reads the same before and after the server has it', () => {
+  const strip = ({ origin, role, label, ...el }) => el;
+  const server = scene();
+  const label = { id: 'pay-label', type: 'text', x: 60, y: 50, width: 60, height: 20, text: 'Pay now', containerId: 'pay', fontSize: 16 };
+  const mark = strip(ring('r', 30, 30, 180, 64, '#1971c2'));
+  const unsaved = reviewList(sceneInTab([...server.map(strip), label, mark], server));
+  const saved = reviewList([...server, { ...label, origin: 'agent' }, { ...mark, origin: 'human' }]);
+  assert.deepEqual(unsaved, saved);
+  assert.equal(unsaved.marks.length, 1);
+});
+
+test('words edited in the tab replace the ones the shape was created with', () => {
+  const server = scene();
+  const tab = [...server, { id: 'pay-label', type: 'text', x: 60, y: 50, width: 60, height: 20, text: 'Buy', containerId: 'pay', fontSize: 16 },
+    ring('r', 30, 30, 180, 64, '#1971c2')].map(({ origin, label, ...el }) => el);
+  assert.equal(reviewList(sceneInTab(tab, server)).marks[0].target, 'button “Buy”');
 });
 
 test('a finding names components, not ids, errors first', () => {

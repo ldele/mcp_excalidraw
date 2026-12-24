@@ -7,7 +7,7 @@
       "x": -360,
       "y": 120,
       "width": 300,
-      "height": 540,
+      "height": 410,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent"
     },
@@ -240,29 +240,16 @@
       "frameId": "legend"
     },
     {
-      "id": "legend-send-hint",
-      "type": "text",
-      "x": -344,
-      "y": 535,
-      "width": 268,
-      "height": 45,
-      "text": "Done with this round? Tick\nSend to Claude below.",
-      "fontSize": 16,
-      "strokeColor": "#1e1e1e",
-      "frameId": "legend"
-    },
-    {
       "id": "legend-send",
       "type": "rectangle",
-      "x": -344,
-      "y": 592,
-      "width": 268,
-      "height": 48,
+      "x": -108,
+      "y": 498,
+      "width": 32,
+      "height": 20,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
-      "label": {
-        "text": "Send to Claude"
-      },
+      "opacity": 0,
+      "locked": true,
       "frameId": "legend"
     }
   ]

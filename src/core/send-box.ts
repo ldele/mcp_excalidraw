@@ -10,7 +10,7 @@
 
 import { ChangeRecord, ServerElement } from '../types.js';
 import { approvalBoxHolding, isFilled } from './approval.js';
-import { SEND_BOX_ID } from './send-tick.js';
+import { SEND_BOX_ID, SEND_TICK_PREFIX, isHiddenBox } from './send-tick.js';
 
 export { SEND_BOX_ID };
 
@@ -63,6 +63,7 @@ export function sendState(
   for (const el of elements) {
     if (el.origin !== 'human' || el.id === box.id) continue;
     if (el.type === 'text' && typeof el.containerId === 'string') continue;
+    if (isHiddenBox(box) && !el.id.startsWith(SEND_TICK_PREFIX)) continue;
     if (approvalBoxHolding(el, [box])) note(el.id, el.rev);
   }
   return { box, roundStart, tickIds, sentAt, boundary: sentAt ?? roundStart };

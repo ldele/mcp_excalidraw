@@ -9,6 +9,7 @@ is off; docs_check rule 17 fails while any archived entry is missing here.
 
 ## DEVLOG-archive-002.md
 
+- **2026-12-23** (b) — `dialog` and `menu` roles, with their place over the screen (T-034)
 - **2026-12-23** — consumer reports: T-032, T-033, T-036 and T-037 fixed, T-035 in half
 - **2026-12-22** (b) — a captured screen reads and renders cleanly
 - **2026-12-22** — wireframes drawn as the product, not as a sketch

@@ -20,6 +20,7 @@ process.env.EXPRESS_SERVER_URL = baseUrl;
 const dist = join(__dirname, '..', 'dist', 'core');
 const { heldChangeReport, sentScene, waitUntilSent, NoSendBoxError } =
   await import(pathToFileURL(join(dist, 'send-round.js')).href);
+const { sendTick, SEND_BOX_ID, SEND_TICK_PREFIX } = await import(pathToFileURL(join(dist, 'send-tick.js')).href);
 const { readWireframe } = await import(pathToFileURL(join(dist, 'wireframe.js')).href);
 
 let server;
@@ -53,10 +54,9 @@ async function personDraws(element) {
 const note = (id, x, y, text) => ({
   id, type: 'text', x, y, width: 120, height: 25, text, originalText: text, fontSize: 16, strokeColor: '#e03131'
 });
-// A check mark drawn in the legend's Send box (x -344…-76, y 592…640).
+// What the page's Send button draws in the legend's Send box.
 const tick = id => ({
-  id, type: 'freedraw', x: -300, y: 610, width: 20, height: 12, strokeColor: '#2f9e44',
-  points: [[0, 6], [8, 12], [20, 0]], pressures: [], simulatePressure: true
+  ...sendTick(legend.find(el => el.id === SEND_BOX_ID), id), width: 14, height: 13
 });
 
 // The skill's own legend, Send box included, beside one screen.
@@ -121,9 +121,10 @@ test('waitUntilSent returns the round at the tick and clears the box for the nex
   assert.match(round.report, /clear for the next round/);
 
   const after = await elements();
-  assert.equal(after.some(el => el.id === 't2'), false, 'the tick is gone');
+  assert.equal(after.some(el => el.id.startsWith(SEND_TICK_PREFIX)), false, 'the tick is gone');
   const box = after.find(el => el.id === 'legend-send');
   assert.ok(box, 'the box is there again');
+  assert.equal(box.opacity, 0, 'still unseen');
   assert.equal(box.origin, 'agent');
   assert.equal(box.frameId, 'legend');
 

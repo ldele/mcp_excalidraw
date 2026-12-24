@@ -470,7 +470,7 @@ export const tools: Tool[] = [
       'inferred and marked with `?` when uncertain; raw type and size are always included. ' +
       'A Drawing quality block appears when the drawing is a few pixels from a different ' +
       'reading (an element just outside its screen, a header that stops short). ' +
-      'A person\'s markup not yet sent with the legend\'s "Send to Claude" box is held back and ' +
+      'A person\'s markup not yet sent with the page\'s "Send to Claude" button is held back and ' +
       'only counted. For flowcharts and architecture diagrams use describe_scene instead.',
     inputSchema: {
       type: 'object',
@@ -487,7 +487,7 @@ export const tools: Tool[] = [
       '(red change, orange remove, blue question, green fine). This is how you collect design ' +
       'feedback: draw a wireframe, ask the user to mark it up, then call this to read their ' +
       'notes. Call with no arguments to get everything since your previous call. When the ' +
-      'legend has a "Send to Claude" box, a person\'s edits since they last ticked it are held ' +
+      'markup legend is on the canvas, a person\'s edits since they last clicked "Send to Claude" are held ' +
       'back and only counted ("N edits by a person, not sent yet").',
     inputSchema: {
       type: 'object',
@@ -536,8 +536,8 @@ export const tools: Tool[] = [
         untilSent: {
           type: 'boolean',
           description:
-            'Wait for the person to tick the legend\'s "Send to Claude" box instead of for the ' +
-            'first edit, then return the whole round once and clear the box for the next round. ' +
+            'Wait for the person to click "Send to Claude" in the page instead of for the first ' +
+            'edit, then return the whole round once and start the next. Needs the markup legend. ' +
             'Use this to hand over the pen: it does not return while they are still marking up.'
         }
       }

@@ -63,6 +63,9 @@ Open weaknesses, recurring failures, workarounds. Log a bug the second time it a
   (DEVLOG 2026-12-23 (d)); when it annoys them, its real screens go on the canvas for marking. Ask
   what each mark meant **with the panel closed**, since it shows the match and would lead the answer.
   The rehearsal found T-038: until then a mark on a filled component could not be seen.
+- **2026-12-23, round 3, by use:** the owner used the panel and had six points at once (DEVLOG
+  2026-12-23 (e)), given in chat, not drawn. So use does bring the complaints, but marks on single
+  components are **still unmeasured**.
 
 ## KI-4 — a note beside a card can bind to the wrong component
 - **Symptom:** in `tests/fixtures/annotated.excalidraw`, the note "show VAT breakdown" sits level

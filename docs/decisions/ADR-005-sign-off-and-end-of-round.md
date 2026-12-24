@@ -75,3 +75,10 @@ proves the box is not read as a checkbox of the design. Seen red before the chan
   upstream merge.
 - **Any choice but 4** goes into the skill's review loop (step 2 and step 3), and into the legend
   if ADR-004 adds one.
+
+## Added — 2026-12-23: Approve in the review panel
+
+The page's Review panel lists the screens, each with an Approve button (Lucas asked for it after using
+the panel). It draws what a person would: a tick in the screen's box, or, where there is none, ADR-006's
+green ring. Clicking again removes whatever approves the screen. The reading and its rules are unchanged.
+Checked by `tests/browser/review-panel.spec.mjs` against the agent's own reading.

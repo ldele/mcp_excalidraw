@@ -21,14 +21,15 @@ Built, each with its ADR: screens as named frames (ADR-003); a mark's intent is 
 an approval box per screen, or a green ring round it (ADR-005, ADR-006); markup held until the
 person sends it, by the legend's box or the page's button (ADR-007, SPEC-009); the geometry lint
 (ADR-002, SPEC-008); a role brings the product's look (ADR-008). `progress`, `dialog` and `menu` are
-declared roles, never inferred (T-003, T-034). The page has a review panel: a person's marks with what
-each was matched to, and the lint's findings (ADR-002). Open tickets: T-035 (a Send box and button
+declared roles, never inferred (T-003, T-034). The page has a review panel: the screens with an
+Approve button each, a person's marks with what each was matched to, and the lint's findings (ADR-002,
+ADR-005). The page's button is the only way to send a round (ADR-007, amended 2026-12-23). Open tickets: T-035 (a Send box and button
 that did not register, not reproduced) and T-039 (a relabelled see-through placeholder reads as a mark).
 
 PR 1, the human markup round, ran on 2026-11-17 and 2026-11-20: three marks by a person, all loops
 round whole screens. Marks on single components are still unmeasured (KI-3).
-**Next:** the owner uses the review panel on a real wireframe; what bothers them becomes round 3, marked
-on the panel's real screens. A drawing they have not used gives no marks (KI-3).
+**Next:** the owner tries the second version of the review panel, built from their first use of it.
+Marks on single components wait for something they would rather point at than describe (KI-3).
 CI on this fork runs only by `workflow_dispatch`; a push makes no run (KI-8). The last run passed on
 `2609158` (2026-12-23).
 

@@ -142,3 +142,13 @@ button sits beside its compact toolbar (`frontend/src/SendButton.tsx`), the rule
   rewritten around the send.
 - **Option 3** touches upstream's `App.tsx` (FORK.md); options 2 and 5 touch only our files.
 - **PR 1's round 2** (KI-3) would be the first round run this way.
+
+## Amended — 2026-12-23: the button alone sends
+
+Lucas, after using the review panel: the legend no longer mentions sending or shows the box. The page's
+button is the way to send. `legend-send` stays in the legend as the element the button ticks, drawn
+unseen (`opacity: 0`, locked), so the rule, the hold and `watch --until-sent` are as decided above.
+Only the button's own tick counts in an unseen box: a person cannot tell that a mark fell in it. An older
+legend, with a box one can see, works as before. **Given up:** ending a round by hand in another
+Excalidraw, option 2's reason for a box; there the person says so in chat. Checked by
+`tests/send-box.test.mjs` and `tests/send-round.test.mjs`.

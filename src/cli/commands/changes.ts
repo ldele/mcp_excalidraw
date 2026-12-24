@@ -93,7 +93,7 @@ export async function watch(argv: string[]): Promise<void> {
 
   // ADR-007: wait for the person to tick the Send box, then report the round once.
   if (flags['until-sent']) {
-    note(`Waiting up to ${timeout}s for the round to be sent (the Send box in the legend at ${EXPRESS_SERVER_URL})...`);
+    note(`Waiting up to ${timeout}s for the round to be sent (the Send to Claude button at ${EXPRESS_SERVER_URL})...`);
     let round;
     try {
       round = await waitUntilSent(timeout, settle);

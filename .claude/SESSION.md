@@ -4,6 +4,15 @@
 
 Append-only. Newest entry on top. Never rewrite a past entry; correct with a new one.
 
+## 2026-12-23 (d) — Claude Code — the review panel's second version, from the owner's use; STAGED
+- **Done (DEVLOG 2026-12-23 (e)):** the panel lists screens with Approve, deletes marks, widens, and
+  lists a mark in about 80 ms instead of 1,480. A CLI command loads 194 files instead of 896. The legend no longer shows or explains Send (ADR-007
+  amended); a canvas with the old legend works as before. The entry below is committed and pushed
+  (`f901a58`); CI has not run on it.
+- **Checked:** 394 node tests, 60 browser tests, a live round sent to `watch`, seven of the eight check scripts. `check-durable-state` missed its own 3.5 s limit on this busy machine and passed with a longer one. **Not run:** CI (KI-8).
+- **Next:** the owner tries it. Then T-039, T-035. Single-component marks still unmeasured (KI-3).
+- **Picks up:** any session here.
+
 ## 2026-12-23 (c) — Claude Code — hidden marks fixed (T-038); the review panel; STAGED
 - **Done (DEVLOG 2026-12-23 (d)):** a mark on a filled component of a frame shows; the page has a
   "Review" panel with marks, their matches and the lint's findings. `dist/` is rebuilt. The entry below
@@ -22,13 +31,3 @@ Append-only. Newest entry on top. Never rewrite a past entry; correct with a new
   at in four widths. **Not run:** CI (KI-8).
 - **Next:** push the fix, dispatch CI, then a round with marks on single components (KI-3).
 - **Picks up:** any session here.
-
-## 2026-12-23 — Claude Code — six consumer reports worked; `dialog` and `menu` roles; STAGED
-- **Done (DEVLOG 2026-12-23, (b)):** T-032, T-033, T-034, T-036 and T-037 fixed and closed. T-035: the
-  approval ticks are fixed; the Send box that did not register is not reproduced, and stays open.
-  `dist/` is rebuilt, so every project on the linked binary has it. State files brought up to date.
-- **Checked:** 375 corpus and server tests, the seven check scripts, 38 browser tests, a live round
-  trip in a tab. CI was green on `396892d`; **not run** on this change (KI-8).
-- **Next:** the upstream merge to `891b02d` (the owner's decision): seven files conflict, and #156
-  replaces the header our Send button is in. Then a round with marks on single components (KI-3).
-- **Picks up:** any session here, once this is committed; the owner runs the `git merge`.

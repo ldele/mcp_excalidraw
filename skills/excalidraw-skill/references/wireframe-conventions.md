@@ -421,8 +421,9 @@ before each mark; `changes` prints it after `by human`, and `intent change → f
 recolours a mark. A colour-blind reviewer has the legend's words, not the swatches: read the
 note's words too when a tag and the words disagree.
 
-**Give every screen up for review an approval box** (ADR-005). A person ticks it when the
-screen is done, so you can see which screens are approved without asking. Draw it inside the
+**Give every screen up for review an approval box** (ADR-005). A person approves the screen by
+clicking Approve beside it in the page's Review panel, which ticks the box, or by ticking it by
+hand, so you can see which screens are approved without asking. Draw it inside the
 screen's top-right corner, transparent, and give it the screen's id with `-approval` after it:
 
 ```json
@@ -436,21 +437,21 @@ component: no `checkbox?`, no `shape`. A fill, any mark of a person's whose cent
 it, or a stroke no longer than the box that starts in it and runs out, ticks it, and that mark is not listed as an annotation. `wireframe` prints each screen
 `· approved` or `· not approved yet` with `Approved: 1 of 2 screens.` at the top; `changes`
 reports a tick as `↳ approves screen [s01] …`, and a fill taken off as `withdraws approval of`.
-The boxes show which screens are done; the Send box says the round is.
+The boxes show which screens are done; the send says the round is.
 
-**A round ends when the person sends it** (ADR-007). The legend carries a "Send to Claude" box,
-`legend-send`; the person ticks it, by hand as an approval box or with a fill, when the round is done.
-On a canvas with that box the page shows a green "Send to Claude" button at the top right, which draws the
-tick for them: point the person at the button, it is easier than drawing in the box.
-Until then `changes`, `wireframe` and their MCP tools hold back what that person did since the
+**A round ends when the person sends it** (ADR-007), with the page's green "Send to Claude" button, at the
+top right or in the open Review panel. The button is there when the legend is on the canvas: it ticks
+an element of the legend that is drawn unseen, `legend-send`, so never remove that one. (A legend
+drawn before 2026-12-23 shows it as a box, which a person can also tick by hand.) Until then `changes`, `wireframe` and their MCP tools hold back what that person did since the
 round began and print only `⏸ N edits by a person, not sent yet.`: a note they drew is not in the
 reading at all; an edit to an element that already existed (a move, a relabel) still shows as it
 is, and is counted. Your own edits are never held. `watch --until-sent` (`wait_for_changes` with
-`untilSent`) returns the whole round once, at the tick, then deletes the tick and draws the box
-again for the next round. `describe`, `export` and `screenshot` show the canvas as it is: the
+`untilSent`) returns the whole round once, at the send, then resets `legend-send`
+for the next round. `describe`, `export` and `screenshot` show the canvas as it is: the
 reading is held, not the pixels, so do not look at them during a round either.
 
-**Where a screen has no room for a box,** a person approves it by ringing the whole screen in
+**Where a screen has no box,** the panel's Approve draws a green ring round it, and a person can do so
+by hand: they approve it by ringing the whole screen in
 green (ADR-006): a mark in the "fine" colour that encloses a whole screen reads `· approved`, and
 `changes` adds `↳ approves screen [s01] …` under it. The ring stays in the annotations, attached
 to the screen. A red, orange or blue ring round a screen is a mark on the screen, not an approval.

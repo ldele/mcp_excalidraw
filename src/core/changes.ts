@@ -409,9 +409,12 @@ export function looksLikeAnnotation(el: ServerElement): boolean {
 // because they happen to be the closest edge.
 export function findContainers(candidates: ServerElement[]): Set<string> {
   const boxes = candidates.map(el => ({ id: el.id, box: boxOf(el) }));
-  const containers = new Set<string>();
+  // A frame is a screen (ADR-003) however little is in it: a ring round one with a single button is
+  // about the screen, not the button.
+  const containers = new Set(candidates.filter(el => el.type === 'frame').map(el => el.id));
 
   for (const outer of boxes) {
+    if (containers.has(outer.id)) continue;
     let held = 0;
     for (const inner of boxes) {
       if (inner.id === outer.id) continue;

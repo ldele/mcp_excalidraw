@@ -4,6 +4,7 @@ import {
   Sidebar,
   convertToExcalidrawElements,
   CaptureUpdateAction,
+  newElementWith,
   exportToBlob,
   exportToSvg,
   elementsOverlappingBBox,
@@ -26,9 +27,12 @@ import { CanvasToolbar } from './CanvasToolbar'
 // Fork (ADR-007 option 3): the Send button draws the tick a person would
 import { SendButton } from './SendButton'
 import type { SendStatus } from './SendButton'
-import { SEND_BOX_ID, sendTick } from '../../src/core/send-tick'
+import { SEND_BOX_ID, approvalMark, sendTick } from '../../src/core/send-tick'
 // Fork (ADR-002): the review panel, in Excalidraw's own sidebar
 import { ReviewPanel, REVIEW_PANEL } from './ReviewPanel'
+import type { ReviewRefresh } from './ReviewPanel'
+import { savedWidth } from './ResizeHandle'
+import type { ReviewScreen } from '../../src/core/review-list'
 import { isLegendId } from '../../src/core/markup-intent'
 import type { ServerElement, CanvasIdentity } from './utils/scene'
 import type { MermaidConfig } from '@excalidraw/mermaid-to-excalidraw'
@@ -146,7 +150,6 @@ const SCENE_MUTATIONS = new Set([
 // Fork: a sidebar can stay docked from 1100px, where Excalidraw asks for 1229; below that it lies
 // over the canvas and closes when the canvas is clicked.
 const DOCK_BREAKPOINT = 1100;
-const SIDEBAR_WIDTH = 302;
 const OUTLINE_MS = 4000;
 const UI_OPTIONS = { canvasActions: { toggleTheme: true }, dockedSidebarBreakpoint: DOCK_BREAKPOINT };
 
@@ -190,8 +193,10 @@ function App(): JSX.Element {
   const [hasScreens, setHasScreens] = useState<boolean>(false)
   const [reviewOpen, setReviewOpen] = useState<boolean>(false)
   const [reviewDocked, setReviewDocked] = useState<boolean>(true)
-  // Set by the open panel: reads the server's scene again
-  const refreshReviewRef = useRef<(() => void) | null>(null)
+  const [reviewWidth] = useState<number>(savedWidth)
+  const editorRef = useRef<HTMLDivElement | null>(null)
+  // Set by the open panel, to be told that the tab's scene or the server's has changed
+  const refreshReviewRef = useRef<ReviewRefresh | null>(null)
   const outlineTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const syncInFlightRef = useRef<boolean>(false)
@@ -333,7 +338,7 @@ function App(): JSX.Element {
     if (identityCurrentRef.current && serverIdentityRef.current && typeof rev === 'number') {
       serverIdentityRef.current.rev = rev
     }
-    refreshReviewRef.current?.()
+    refreshReviewRef.current?.serverChanged()
   }
 
   // Every full scene from the server comes through here. A tab that outlived its
@@ -366,7 +371,7 @@ function App(): JSX.Element {
       ? { instanceId: identity.instanceId, sceneId: identity.sceneId, rev: typeof identity.rev === 'number' ? identity.rev : 0 }
       : null
     identityCurrentRef.current = true
-    refreshReviewRef.current?.()
+    refreshReviewRef.current?.serverChanged()
     if (keepTab) {
       console.warn(`The canvas server restarted under this tab; sending the tab's ${scene.length} elements back to it`)
       await syncToBackend()
@@ -1057,9 +1062,52 @@ function App(): JSX.Element {
     outlineTimerRef.current = setTimeout(() => outline(null), OUTLINE_MS)
     api.scrollToContent(elements, {
       fitToContent: true, maxZoom: 1, animate: true, duration: 300,
-      canvasOffsets: { right: SIDEBAR_WIDTH }
+      canvasOffsets: { right: editorRef.current?.querySelector('.review-panel')?.clientWidth ?? 0 }
     })
   }
+
+  // Fork (ADR-002): what the panel changes, it changes as the person: an edit Ctrl+Z takes back, in
+  // the ordinary sync, held from the agent until the round is sent like any other (ADR-007).
+  const editAsPerson = (change: (elements: readonly ExcalidrawElement[]) => readonly ExcalidrawElement[]): void => {
+    const api = excalidrawAPIRef.current
+    if (!api || !canSyncScene()) return
+    api.updateScene({
+      elements: change(api.getSceneElementsIncludingDeleted()),
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY
+    })
+  }
+
+  const withoutElements = (elements: readonly ExcalidrawElement[], ids: ReadonlySet<string>): ExcalidrawElement[] =>
+    elements.map(el => {
+      const goes = ids.has(el.id) || (el.type === 'text' && !!el.containerId && ids.has(el.containerId))
+      if (goes) return newElementWith(el, { isDeleted: true })
+      // An arrow drawn to a component is listed on it
+      return el.boundElements?.some(bound => ids.has(bound.id))
+        ? newElementWith(el, { boundElements: el.boundElements.filter(bound => !ids.has(bound.id)) })
+        : el
+    })
+
+  const deleteMark = (id: string): void => {
+    editAsPerson(elements => withoutElements(elements, new Set([id])))
+    // The row goes and would take the focus with it; the editor hears Ctrl+Z only from inside itself
+    editorRef.current?.querySelector<HTMLElement>('.excalidraw')?.focus({ preventScroll: true })
+  }
+
+  // Approve a screen as a person does by hand (ADR-005, ADR-006), or take back whatever approves it.
+  const toggleApproval = (screen: ReviewScreen): void => editAsPerson(elements => {
+    if (screen.approved) {
+      const box = screen.approvalBoxId
+      const kept = withoutElements(elements, new Set(screen.approvedBy.filter(id => id !== box)))
+      return kept.map(el => el.id === box && screen.approvedBy.includes(box)
+        ? newElementWith(el, { backgroundColor: 'transparent' }) : el)
+    }
+    const frame = elements.find(el => el.id === screen.id)
+    if (!frame) return elements
+    const box = elements.find(el => el.id === screen.approvalBoxId && !el.isDeleted)
+    const [mark] = convertToExcalidrawElements(
+      [approvalMark(frame, box, Date.now().toString(36)) as any], { regenerateIds: false })
+    return [...elements, box ? { ...mark, frameId: box.frameId } as ExcalidrawElement : mark]
+  })
 
   const syncDisabled = syncStatus === 'syncing' || !excalidrawAPI || !isConnected || sceneLoadStatus !== 'ready'
   const clearDisabled = !isConnected || sceneLoadStatus !== 'ready'
@@ -1077,14 +1125,14 @@ function App(): JSX.Element {
       onSend={() => void sendRound()}
     />
   )
-  // With the panel open Send is in the panel, which may lie over this corner.
+  // With the panel open Send is in the panel, which may lie over this corner and has its own Close.
   const renderTopRightUI = (): JSX.Element => (
-    <div className={`canvas-controls${reviewOpen ? ' beside-panel' : ''}`}>
-      {(hasSendBox || hasScreens) && (
+    <div className="canvas-controls">
+      {!reviewOpen && (hasSendBox || hasScreens) && (
         <div className="round-controls">
-          {!reviewOpen && sendButton}
+          {sendButton}
           {hasScreens && (
-            <Sidebar.Trigger name={REVIEW_PANEL} tab="marks" className="review-trigger" title="Marks and drawing quality">
+            <Sidebar.Trigger name={REVIEW_PANEL} tab="screens" className="review-trigger" title="Screens, marks and drawing quality">
               Review
             </Sidebar.Trigger>
           )}
@@ -1125,7 +1173,9 @@ function App(): JSX.Element {
           onKeyDownCapture={() => {
             userInteractedRef.current = true
           }}
-          style={{ width: '100%', height: '100%' }}
+          ref={editorRef}
+          className={reviewOpen ? 'review-open' : undefined}
+          style={{ width: '100%', height: '100%', ['--review-width' as string]: `${reviewWidth}px` }}
         >
           <Excalidraw
             // Controlled: Excalidraw resets to light when an action result
@@ -1168,6 +1218,10 @@ function App(): JSX.Element {
               if (sendBoxNow !== hasSendBox) setHasSendBox(sendBoxNow)
               const screensNow = _elements.some(el => el.type === 'frame' && !el.isDeleted && !isLegendId(el.id))
               if (screensNow !== hasScreens) setHasScreens(screensNow)
+              // A stroke or a word still being made is not a mark yet
+              if (appState.cursorButton !== 'down' && !appState.newElement && !appState.editingTextElement) {
+                refreshReviewRef.current?.tabChanged()
+              }
               scheduleAutoSync()
             }}
             initialData={{
@@ -1182,8 +1236,13 @@ function App(): JSX.Element {
                 docked={reviewDocked}
                 onDock={setReviewDocked}
                 onOpenChange={setReviewOpen}
+                // Straight onto the style: a render of the editor per pointer move would drag
+                onResize={width => editorRef.current?.style.setProperty('--review-width', `${width}px`)}
+                readTab={() => excalidrawAPIRef.current?.getSceneElements() ?? []}
                 onRefreshReady={refresh => { refreshReviewRef.current = refresh }}
                 onShow={showOnCanvas}
+                onApprove={toggleApproval}
+                onDelete={deleteMark}
               >
                 {sendButton}
               </ReviewPanel>

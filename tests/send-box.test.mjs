@@ -105,9 +105,16 @@ test('with the log truncated, every element a person last touched after the boun
   assert.deepEqual(kept.map(el => el.id), ['legend-send', 'old']);
 });
 
+test('only the page\'s own tick sends through an unseen box', () => {
+  const box = { id: 'legend-send', type: 'rectangle', x: 0, y: 0, width: 32, height: 20, opacity: 0, origin: 'agent', rev: 10 };
+  const inBox = { type: 'line', x: 8, y: 8, width: 14, height: 13, points: [[0, 0], [5, 6], [14, -7]], origin: 'human', rev: 12 };
+  assert.equal(sendState([box, { ...inBox, id: 'scribble' }]).sentAt, undefined);
+  assert.equal(sendState([box, { ...inBox, id: 'legend-send-tick-a' }]).sentAt, 12);
+});
+
 // ─── Case 10: the legend carries the box ───────────────────────
 
-test("the skill's legend has the Send box inside it, says how to use it, and reads as nothing", async () => {
+test("the skill's legend has the Send box inside it, unseen, and reads as nothing", async () => {
   const { readFileSync } = await import('node:fs');
   const { readWireframe } = await import(pathToFileURL(join(dist, 'wireframe.js')).href);
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -118,7 +125,9 @@ test("the skill's legend has the Send box inside it, says how to use it, and rea
   assert.equal(send.frameId, 'legend');
   assert.ok(send.y + send.height <= legend.y + legend.height && send.x + send.width <= legend.x + legend.width,
     'the box sits inside the legend frame');
-  assert.ok(patch.create.some(el => el.type === 'text' && /Send to Claude/.test(el.text)), 'a line says to tick it');
+  // The page's button sends the round, so the legend neither shows the box nor explains it.
+  assert.equal(send.opacity, 0);
+  assert.equal(patch.create.some(el => /send/i.test(el.text ?? el.label?.text ?? '')), false);
   const model = readWireframe(patch.create.map(el => ({ ...el, origin: 'agent' })));
   assert.equal(model.componentCount, 0);
   assert.equal(model.markup.length, 0);

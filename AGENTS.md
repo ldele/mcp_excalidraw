@@ -19,10 +19,10 @@ why it must not be `npx`'d: **[FORK.md](FORK.md)**.
 (2.2.0 and three commits); its compact toolbar replaced the page header, and our "Send to Claude"
 button sits beside it (`FORK.md`). ADR-001 to ADR-008 are accepted and built:
 frames as screens, markup by colour, approval and Send boxes, the geometry lint, the product look.
-The page has a review panel listing marks and lint findings (2026-12-23).
+The page has a review panel: screens to approve, marks, lint findings (2026-12-23).
 Open in `docs/TICKETS.md`: T-035, a Send box that did not register, not reproduced, and T-039. The markup round has run twice with a person (three marks, all round whole
 screens); attribution on single components is **still unmeasured** (ROADMAP PR 1, KI-3).
-**Next:** the owner tries the review panel; what bothers them is marked as round 3. Detail:
+**Next:** the owner tries the second version of the review panel. Detail:
 `.claude/CONTEXT.md`.
 **Stack:** Node ≥ 20 · TypeScript ESM → `dist/` · React 18 + Vite frontend on `@excalidraw/excalidraw`.
 Full stack + constraints: `.claude/CONTEXT.md`.

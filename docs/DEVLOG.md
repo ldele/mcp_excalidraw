@@ -10,6 +10,24 @@ Older entries: [`docs/archive/DEVLOG-archive-001.md`](archive/DEVLOG-archive-001
 began on 2026-10-08; the archive holds everything older than the entries kept here (three since
 2026-11-16).
 
+## 2026-12-23 (e) — the panel after its first use: screens, Approve, delete, width, no waiting
+- **Why:** the owner used the panel and asked for the screens in it, an approval per screen, a wider
+  panel, deleting from it, much better performance, and no Send words in the legend.
+- **The panel's wait:** the page draws 60 frames a second at 1,258 elements and reads 173 in 3 ms. A
+  mark was listed 1,480 ms after it was drawn because the panel waited for the save. It now reads the
+  tab's scene (`sceneInTab`), the server's copy only for who drew what: about 80 ms, same script.
+- **The agent's wait:** every CLI command took 10 to 16 s on this machine while busy, `--help` too: each
+  loaded jsdom, for pictures, 896 files in all. `core/render/index.ts` now loads it with the first
+  picture: 194 files, 2.5 to 4.5 s in the same conditions, 1 to 2 of them Node's own start.
+- **Approve and delete** are ordinary edits by the person, undone with Ctrl+Z and held until the send:
+  a tick in the approval box, else a green ring round the screen (`approvalMark`). The reading now says
+  what approves a screen (`approvedBy`), so taking it back removes exactly that.
+- **Found on the way:** a ring round a screen with one component read as a mark on the component; a
+  frame now always counts as a container (`findContainers`). No stored reading changed.
+- **Legend:** `legend-send` stays, unseen, as what the button ticks; a hand-drawn mark in it is no
+  send. Costs the tick by hand in an Excalidraw other than this page (ADR-007).
+- **Opens:** the reading takes 120 to 190 ms at 2,480 elements (`buildTree`, `findContainers`); nobody draws that yet.
+
 ## 2026-12-23 (d) — a mark on a filled button shows (T-038); the review panel
 - **Why:** round 3 was set up on drawings of a review panel. Its rehearsal found marks saved and
   attributed but invisible, and the owner had nothing to mark: complaints come from using a thing, not
@@ -38,17 +56,3 @@ began on 2026-10-08; the archive holds everything older than the entries kept he
   stroke that tab had not saved, and brings a second revision counter (KI-7). #155 converts Mermaid
   without a tab, conflicts in twelve files, and half-fixes the label alignment we have (T-004).
 - **Opens:** on a phone's width upstream's toolbar itself runs past the edge; ours to live with.
-
-## 2026-12-23 (b) — `dialog` and `menu` roles, with their place over the screen (T-034)
-- **Why:** a dialog drawn over its screen read `card?`, took in whatever lay under it, and the reading
-  never said where it was. The owner chose both roles, declared only, as `progress` was (T-003).
-- **What:** `src/core/overlay.ts`. A filled overlay covers what was drawn before it, so that stays the
-  screen's; what is drawn after it, inside it, is its own. It belongs to its screen, not to a card it
-  covers, or to the dialog it was opened from; it reads last, is named by its heading, and prints
-  `over [s01], centre`. The lint skips its overlaps. Skill, look table and role lists follow; the
-  recipe that drew a dialog as a frame of its own is gone. Fixture `dialog-menu`, drawn live: 21
-  components, 0 fallbacks, 0 guesses, and no record from a tab's first sync.
-- **Rejected:** inferring a dialog from a box over other boxes (a card overlapping by accident looks
-  the same); geometry alone for what is inside (three covered rows would have been the dialog's).
-- **Opens:** a dimmed layer over the whole screen still holds everything on it; the skill says not
-  to draw one.

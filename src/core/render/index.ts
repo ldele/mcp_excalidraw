@@ -1,4 +1,3 @@
-import { prepareScene, renderSvgWithExcalidraw, serializeSceneForPng } from './excalidraw-node/index.js';
 import { svgToPngIsolated } from './png.js';
 import { embedPngScene } from '../png-scene.js';
 import {
@@ -140,6 +139,11 @@ export async function renderScene(scene: RenderableScene, rawOptions: RenderOpti
     viewBackgroundColor: rawOptions.viewBackgroundColor ?? scene.appState?.viewBackgroundColor
   });
   const warnings: string[] = [];
+
+  // Fork: loaded by the first picture, not on import. It brings jsdom, over 700 files with what jsdom
+  // needs, and every CLI command and the server's start imported it through this module.
+  const { prepareScene, renderSvgWithExcalidraw, serializeSceneForPng } =
+    await import('./excalidraw-node/index.js');
 
   const live = await prepareScene(scene.elements.filter(el => el && !el.isDeleted));
   const elements = options.elementIds ? selectElements(live, options.elementIds) : live;

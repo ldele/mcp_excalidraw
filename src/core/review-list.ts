@@ -1,6 +1,6 @@
 // What the canvas page's review panel lists (ADR-002: a thin view over the reading): the marks a
-// person made, each with the component it was matched to, the lint's findings, and the screens
-// approved. Ours; the page (frontend/src/ReviewPanel.tsx) runs it on the scene the server holds.
+// person made, each with the component it was matched to, the lint's findings, and the screens with
+// their approval. Ours; the page (frontend/src/ReviewPanel.tsx) runs it on the scene the tab holds.
 //
 // It decides nothing. Matching, intent, approval and findings are `readWireframe`'s own, so the
 // panel cannot disagree with `wireframe`; this only puts them in a person's words, with a name
@@ -11,7 +11,17 @@ import { ServerElement } from '../types.js';
 import { AnnotationRelation } from './changes.js';
 import { MarkIntent } from './markup-intent.js';
 import { LintSeverity } from './wireframe-lint.js';
+import { isApprovalId, screenOfApprovalBox } from './approval.js';
 import { WireframeNode, readWireframe } from './wireframe.js';
+
+export interface ReviewScreen {
+  id: string;
+  name: string;
+  approved: boolean;
+  // The marks that approve it, and its box when that was filled: what to take back.
+  approvedBy: string[];
+  approvalBoxId?: string;
+}
 
 export interface ReviewMark {
   id: string;
@@ -36,8 +46,7 @@ export interface ReviewFinding {
 }
 
 export interface ReviewList {
-  screens: number;
-  approved: number;
+  screens: ReviewScreen[];
   marks: ReviewMark[];
   findings: ReviewFinding[];
 }
@@ -70,6 +79,24 @@ function nameOf(node: WireframeNode): string {
   if (node.label) return `${node.role} ${quote(node.label)}`;
   const words = wordsInside(node);
   return words ? `${node.role} with ${quote(words)}` : node.role;
+}
+
+// The tab's scene as the reading wants it. A tab holds no `origin` and drops our own fields
+// (`role`), so those come from the server's copy. What the server has not seen yet is the
+// person's, except a label the editor wrote out from its shape, which is whoever's the shape is.
+export function sceneInTab(tab: readonly ServerElement[], server: readonly ServerElement[]): ServerElement[] {
+  const known = new Map(server.map(el => [el.id, el]));
+  const labelled = new Set(tab.map(el => el.containerId).filter(id => typeof id === 'string'));
+  return tab.map(el => {
+    const mine = known.get(el.id);
+    if (mine) {
+      const { label, ...rest } = mine;
+      // The words a shape was created with are out of date once the tab holds them as a text.
+      return { ...rest, ...(label && !labelled.has(el.id) ? { label } : {}), ...el };
+    }
+    const shape = typeof el.containerId === 'string' ? known.get(el.containerId) : undefined;
+    return { ...el, origin: shape?.origin ?? 'human' };
+  });
 }
 
 export function reviewList(elements: ServerElement[]): ReviewList {
@@ -120,9 +147,21 @@ export function reviewList(elements: ServerElement[]): ReviewList {
   }));
   findings.sort((a, b) => Number(a.severity === 'advisory') - Number(b.severity === 'advisory'));
 
+  const boxes = elements.filter(el => isApprovalId(el.id));
+  const places = model.screens.map(screen => ({ id: screen.id, box: screen.box }));
+  const boxByScreen = new Map(boxes.map(box => [screenOfApprovalBox(box, places)?.id, box.id]));
+
   return {
-    screens: model.screens.length,
-    approved: model.screens.filter(screen => screen.approval === 'approved').length,
+    screens: model.screens.map((screen): ReviewScreen => {
+      const approvalBoxId = boxByScreen.get(screen.id);
+      return {
+        id: screen.id,
+        name: nameOf(screen),
+        approved: screen.approval === 'approved',
+        approvedBy: screen.approvedBy ?? [],
+        ...(approvalBoxId ? { approvalBoxId } : {})
+      };
+    }),
     marks,
     findings
   };

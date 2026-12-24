@@ -97,7 +97,7 @@ export async function clearSendBox(state: SendState, elements: ServerElement[]):
   const text = boundText ? writtenText(boundText) : box.label?.text;
   const redrawn: Record<string, unknown> = { id: box.id, type: box.type, x: box.x, y: box.y };
   for (const key of ['width', 'height', 'strokeColor', 'strokeWidth', 'strokeStyle', 'roughness',
-    'opacity', 'roundness', 'frameId'] as const) {
+    'opacity', 'roundness', 'locked', 'frameId'] as const) {
     if (box[key] !== undefined) redrawn[key] = box[key];
   }
   redrawn.backgroundColor = 'transparent';

@@ -47,7 +47,7 @@ Results are JSON on stdout — except `describe` (plain text) and raw-content ou
 | See the scene | `screenshot [--out f.png]` (PNG without `--out` → temp file path in JSON; SVG without `--out` → raw SVG) |
 | Read what the human changed | `changes [--since <rev>]` — additions, edits, deletions in design terms, with markup attributed to its subject |
 | Wait for the human to edit | `watch [--timeout 60]` — blocks until someone touches the canvas, then reports (`--timeout` max 240; re-poll in a loop) |
-| Wait for a markup round to be sent | `watch --until-sent [--timeout 240]` — blocks until the person ticks the legend's Send box, reports the round once, clears the box |
+| Wait for a markup round to be sent | `watch --until-sent [--timeout 240]` — blocks until the person clicks the page's Send to Claude button, reports the round once, starts the next |
 | Layout operations | `arrange align\|distribute\|group\|ungroup\|lock\|unlock\|duplicate --ids a,b,c [--to left\|horizontal\|...]` |
 | Give a wireframe the product look | `look [scene.excalidraw --out new.excalidraw]` — clean 1px lines, each role's corner, left-aligned rows; with no file, edits the canvas. Leaves a person's marks alone |
 | Scene files | `export [--out scene.excalidraw]`, `import [scene.excalidraw|-] [--replace]` — a `.excalidraw.md` out path writes Obsidian's format (see File I/O) |
@@ -398,17 +398,18 @@ it is far cheaper and more precise than asking them to describe edits in prose.
    Then tell the user explicitly what to do, in canvas terms:
    > "The sign-in wireframe is on the canvas at http://127.0.0.1:3000, with a 'How to
    > mark up' key beside it. Circle, scribble on, or write next to anything: red to
-   > change it, orange to remove it, blue for a question, green when it is fine. Tick a
-   > screen's Approved box when it is done, and click 'Send to Claude' at the top right
-   > of the page (or tick the box in the key) when the whole round is done. I won't look
-   > until you do."
+   > change it, orange to remove it, blue for a question, green when it is fine. The
+   > 'Review' button at the top right lists the screens, and I would like your approval of
+   > S01 and S02: click Approve beside each one that is done. Click 'Send to Claude' when the
+   > whole round is done. I won't look until you do."
 
-   The page's "Review" button opens a panel that lists each mark with the component it was
-   matched to, so the person can see a wrong match and draw it again before sending.
+   Name the screens you want approved. The Review panel also lists each mark with the
+   component it was matched to, so the person can delete a wrong one and draw it again
+   before sending.
 3. **Wait for the send** with `watch --until-sent` (`wait_for_changes` with
    `untilSent: true`), and do nothing else meanwhile (ADR-007): do not read the
    canvas, do not draw on it, do not comment on it in chat. The person's edits are
-   held back from `changes` and `wireframe` until they tick the Send box anyway;
+   held back from `changes` and `wireframe` until they send the round anyway;
    `describe` and `screenshot` are not held, so leave them alone too. On timeout it
    says how many edits are waiting — call it again.
 
@@ -417,11 +418,11 @@ it is far cheaper and more precise than asking them to describe edits in prose.
    has to return first. A human markup round takes far longer than four minutes,
    so **expect to re-poll in a loop** rather than reaching for one long wait.
    Nothing is missed between polls: the round is everything since the box was
-   last cleared. With no Send box on the canvas `--until-sent` exits 2 and says to
+   last cleared. With no legend on the canvas `--until-sent` exits 2 and says to
    apply the legend; plain `watch` (first edit, then a quiet moment) still works for
    a canvas without one.
 4. **Read the round once**, whole, and answer in chat. The report is the round; it
-   clears the Send box itself, so the next round starts there. Then *act on it*:
+   starts the next round itself. Then *act on it*:
    apply the edits to the code/design, or update the wireframe and go round again.
    For UI work, follow up with `wireframe` to re-read the marked-up design as an
    interface — the report tells you what moved, the wireframe reading tells you what

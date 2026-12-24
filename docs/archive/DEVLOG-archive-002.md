@@ -4,6 +4,20 @@
 
 Rotated DEVLOG entries — moved here from `docs/DEVLOG.md` once it held more than 3, **verbatim** per cpc ADR-023 rule 13b and cpc ADR-053. Newest entry on top. Append-only; never edited.
 
+## 2026-12-23 (b) — `dialog` and `menu` roles, with their place over the screen (T-034)
+- **Why:** a dialog drawn over its screen read `card?`, took in whatever lay under it, and the reading
+  never said where it was. The owner chose both roles, declared only, as `progress` was (T-003).
+- **What:** `src/core/overlay.ts`. A filled overlay covers what was drawn before it, so that stays the
+  screen's; what is drawn after it, inside it, is its own. It belongs to its screen, not to a card it
+  covers, or to the dialog it was opened from; it reads last, is named by its heading, and prints
+  `over [s01], centre`. The lint skips its overlaps. Skill, look table and role lists follow; the
+  recipe that drew a dialog as a frame of its own is gone. Fixture `dialog-menu`, drawn live: 21
+  components, 0 fallbacks, 0 guesses, and no record from a tab's first sync.
+- **Rejected:** inferring a dialog from a box over other boxes (a card overlapping by accident looks
+  the same); geometry alone for what is inside (three covered rows would have been the dialog's).
+- **Opens:** a dimmed layer over the whole screen still holds everything on it; the skill says not
+  to draw one.
+
 ## 2026-12-23 — consumer reports: T-032, T-033, T-036 and T-037 fixed, T-035 in half
 - **Why:** six reports from other projects waited in the ticket inbox, the oldest since 2026-11-16.
 - **What:** T-037, worse than reported: one empty text kept a browser tab from loading the drawing at
